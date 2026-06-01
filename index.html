@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Complete JS HTTP Course — Fetch to TanStack Query</title>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #0b1120; --panel: #131c2e; --panel2: #1a2436; --panel3: #243049;
+  --acc: #38bdf8; --acc2: #a78bfa; --acc3: #34d399; --acc4: #fbbf24; --acc5: #fb7185;
+  --txt: #e7edf5; --txt2: #94a3b8; --txt3: #cbd5e1; --border: #2a3650;
+  --code: #0d1526;
+}
+html { scroll-behavior: smooth; }
+body { font-family: 'Sora', sans-serif; background: var(--bg); color: var(--txt); line-height: 1.7; }
+
+/* layout */
+#shell { display: flex; min-height: 100vh; }
+#sidebar {
+  width: 270px; flex-shrink: 0; background: var(--panel); border-right: 1px solid var(--border);
+  position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 24px 0;
+}
+.brand { padding: 0 22px 18px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+.brand .kicker { font-size: 11px; letter-spacing: 3px; color: var(--acc); text-transform: uppercase; font-weight: 700; }
+.brand h1 { font-size: 18px; font-weight: 800; margin-top: 4px; line-height: 1.3; }
+.brand .sub { font-size: 12px; color: var(--txt2); margin-top: 6px; }
+
+.nav-group { padding: 10px 0; }
+.nav-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--txt2); padding: 6px 22px; }
+.nav-link {
+  display: block; padding: 9px 22px; color: var(--txt2); text-decoration: none; font-size: 13px;
+  border-left: 3px solid transparent; transition: all .15s;
+}
+.nav-link:hover { background: rgba(56,189,248,.06); color: var(--txt3); }
+.nav-link.active { background: rgba(56,189,248,.1); color: var(--acc); border-left-color: var(--acc); font-weight: 600; }
+.nav-link .n { display: inline-block; width: 24px; color: var(--acc2); font-family: 'Fira Code', monospace; font-size: 12px; }
+
+#main { flex: 1; max-width: 880px; margin: 0 auto; padding: 0 0 120px; }
+.topbar { position: sticky; top: 0; background: rgba(11,17,32,.85); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); padding: 14px 40px; z-index: 50; display: flex; align-items: center; gap: 16px; }
+.topbar .prog-wrap { flex: 1; height: 6px; background: var(--panel2); border-radius: 3px; overflow: hidden; }
+.topbar .prog-bar { height: 100%; width: 0; background: linear-gradient(90deg, var(--acc), var(--acc2)); transition: width .3s; }
+.topbar .prog-txt { font-size: 12px; color: var(--txt2); font-family: 'Fira Code', monospace; white-space: nowrap; }
+
+section { padding: 48px 40px 0; scroll-margin-top: 70px; }
+.tag { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--acc); font-weight: 700; }
+section h2 { font-size: 30px; font-weight: 800; margin: 8px 0 6px; line-height: 1.2; }
+section h2 .emoji { margin-right: 8px; }
+.intro { font-size: 16px; color: var(--txt2); border-left: 3px solid var(--acc); padding-left: 16px; margin: 18px 0 28px; }
+
+h3 { font-size: 21px; font-weight: 700; margin: 38px 0 12px; color: #fff; }
+h3::before { content: "› "; color: var(--acc2); }
+h4 { font-size: 16px; font-weight: 600; margin: 24px 0 8px; color: var(--acc3); }
+p { color: var(--txt3); margin-bottom: 14px; font-size: 15px; }
+p strong, li strong { color: #fff; font-weight: 600; }
+ul, ol { margin: 0 0 16px 22px; }
+li { color: var(--txt3); margin-bottom: 7px; font-size: 15px; }
+code { font-family: 'Fira Code', monospace; background: var(--panel3); color: var(--acc); padding: 2px 7px; border-radius: 5px; font-size: 13px; }
+
+/* analogy box */
+.analogy {
+  background: linear-gradient(135deg, rgba(167,139,250,.08), rgba(56,189,248,.05));
+  border: 1px solid rgba(167,139,250,.25); border-radius: 12px; padding: 18px 22px; margin: 18px 0;
+}
+.analogy .label { font-size: 12px; font-weight: 700; color: var(--acc2); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+.analogy p { margin-bottom: 0; color: var(--txt3); }
+
+/* code */
+.code { background: var(--code); border: 1px solid var(--border); border-radius: 12px; margin: 16px 0 24px; overflow: hidden; }
+.code .head { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; background: var(--panel2); border-bottom: 1px solid var(--border); }
+.code .lang { font-size: 11px; letter-spacing: 1px; color: var(--acc); font-family: 'Fira Code', monospace; }
+.code .copy { font-size: 11px; color: var(--txt2); background: none; border: 1px solid var(--border); border-radius: 5px; padding: 3px 10px; cursor: pointer; font-family: 'Fira Code', monospace; transition: all .15s; }
+.code .copy:hover { background: var(--panel3); color: var(--txt); }
+.code pre { padding: 18px 20px; overflow-x: auto; margin: 0; }
+.code code { background: none; color: var(--txt); padding: 0; font-size: 13px; line-height: 1.8; display: block; }
+
+.kw{color:#c792ea}.fn{color:#82aaff}.str{color:#c3e88d}.num{color:#f78c6c}
+.cmt{color:#5a6f8a;font-style:italic}.obj{color:#ffcb6b}.var{color:#e7edf5}
+.op{color:#89ddff}.tg{color:#f07178}.pr{color:#80cbc4}
+
+/* callouts */
+.note { border-radius: 12px; padding: 14px 18px; margin: 16px 0; border-left: 4px solid; display: flex; gap: 12px; align-items: flex-start; }
+.note .ico { font-size: 18px; flex-shrink: 0; }
+.note .body { font-size: 14px; }
+.note.info { background: rgba(56,189,248,.07); border-color: var(--acc); }
+.note.warn { background: rgba(251,191,36,.08); border-color: var(--acc4); }
+.note.ok { background: rgba(52,211,153,.08); border-color: var(--acc3); }
+.note.pro { background: rgba(167,139,250,.08); border-color: var(--acc2); }
+.note.bad { background: rgba(251,113,133,.08); border-color: var(--acc5); }
+
+/* tables */
+table { width: 100%; border-collapse: collapse; margin: 16px 0 24px; font-size: 14px; }
+th { text-align: left; padding: 10px 14px; background: var(--panel2); border: 1px solid var(--border); color: var(--acc); font-weight: 600; }
+td { padding: 9px 14px; border: 1px solid var(--border); color: var(--txt3); vertical-align: top; }
+tr:hover td { background: rgba(255,255,255,.02); }
+.y { color: var(--acc3); font-weight: 600; } .nn { color: var(--acc5); } .mid { color: var(--acc4); }
+
+/* grid cards */
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap: 14px; margin: 16px 0 24px; }
+.card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+.card h5 { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+.card ul { margin: 0 0 0 18px; } .card li { font-size: 13px; margin-bottom: 5px; }
+
+/* exercise */
+.ex { background: var(--panel); border: 1px solid var(--acc2); border-radius: 14px; padding: 22px; margin: 28px 0; }
+.ex .eh { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.ex .enum { background: var(--acc2); color: #0b1120; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 6px; font-family: 'Fira Code', monospace; }
+.ex .etitle { font-size: 17px; font-weight: 700; color: #fff; }
+.ex .edesc { font-size: 14px; color: var(--txt2); margin-bottom: 14px; }
+.ex ul { list-style: none; margin: 0; padding: 0; }
+.ex li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14px; color: var(--txt3); }
+.ex li:last-child { border-bottom: none; }
+.chk { width: 20px; height: 20px; border-radius: 5px; border: 1.5px solid var(--border); cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; transition: all .15s; margin-top: 1px; }
+.chk.done { background: var(--acc3); border-color: var(--acc3); color: #0b1120; }
+.ex li.done span:last-child { text-decoration: line-through; color: var(--txt2); }
+
+.divider { height: 1px; background: var(--border); margin: 40px 0; }
+.up { display: inline-block; margin-top: 8px; font-size: 13px; color: var(--acc); text-decoration: none; }
+
+@media (max-width: 820px) {
+  #sidebar { display: none; }
+  section { padding: 32px 18px 0; }
+  .topbar { padding: 12px 18px; }
+  section h2 { font-size: 24px; }
+}
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--panel3); border-radius: 5px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+</style>
+</head>
+<body>
+<div id="shell">
+  <aside id="sidebar">
+    <div class="brand">
+      <div class="kicker">JS · HTTP</div>
+      <h1>The Complete HTTP Course</h1>
+      <div class="sub">From raw requests to TanStack Query — explained fully, nothing skipped.</div>
+    </div>
+    <nav>
+      <div class="nav-group">
+        <div class="nav-label">Foundations</div>
+        <a class="nav-link" href="#s0"><span class="n">00</span>What HTTP actually is</a>
+        <a class="nav-link" href="#s1"><span class="n">01</span>Anatomy of a request</a>
+        <a class="nav-link" href="#s2"><span class="n">02</span>The Fetch API</a>
+        <a class="nav-link" href="#s3"><span class="n">03</span>Request body, deeply</a>
+        <a class="nav-link" href="#s4"><span class="n">04</span>Promises & async/await</a>
+        <a class="nav-link" href="#s5"><span class="n">05</span>Error handling</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Axios</div>
+        <a class="nav-link" href="#s6"><span class="n">06</span>What Axios is & why</a>
+        <a class="nav-link" href="#s7"><span class="n">07</span>Instances</a>
+        <a class="nav-link" href="#s8"><span class="n">08</span>Interceptors explained</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">TanStack Query</div>
+        <a class="nav-link" href="#s9"><span class="n">09</span>The problem it solves</a>
+        <a class="nav-link" href="#s10"><span class="n">10</span>useQuery deeply</a>
+        <a class="nav-link" href="#s11"><span class="n">11</span>Query keys & cache</a>
+        <a class="nav-link" href="#s12"><span class="n">12</span>useMutation</a>
+        <a class="nav-link" href="#s13"><span class="n">13</span>Axios + TanStack</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Advanced</div>
+        <a class="nav-link" href="#s14"><span class="n">14</span>GraphQL</a>
+        <a class="nav-link" href="#s15"><span class="n">15</span>Full comparison</a>
+      </div>
+    </nav>
+  </aside>
+
+  <main id="main">
+    <div class="topbar">
+      <span class="prog-txt" id="ptxt">Section 1 / 16</span>
+      <div class="prog-wrap"><div class="prog-bar" id="pbar"></div></div>
+      <span class="prog-txt" id="ptasks">0 tasks done</span>
+    </div>
+
+<!-- ============ SECTION 0 ============ -->
+<section id="s0">
+  <div class="tag">Foundation · 00</div>
+  <h2><span class="emoji">🌐</span>What HTTP actually is</h2>
+  <p class="intro">Before any code, you need a clear mental picture of what's happening when JavaScript "talks to a server". Everything else in this course is a layer on top of this one idea.</p>
+
+  <p>HTTP stands for <strong>HyperText Transfer Protocol</strong>. A "protocol" is just an agreed-upon set of rules for how two computers talk. HTTP is the rulebook that browsers and servers use.</p>
+
+  <div class="analogy">
+    <div class="label">Think of it like ordering at a restaurant</div>
+    <p>You (the <strong>client</strong>, your JavaScript) write down an order on a slip (the <strong>request</strong>). A waiter carries it to the kitchen (the <strong>server</strong>). The kitchen prepares food and sends back a plate (the <strong>response</strong>). You don't go into the kitchen — you only send a slip and get a plate back. HTTP is the format of that slip and that plate.</p>
+  </div>
+
+  <p>The key facts that trip people up at the start:</p>
+  <ul>
+    <li><strong>It's request → response, one round trip.</strong> You ask once, you get one answer. The server can't randomly send you data later (that's what WebSockets are for — a different thing).</li>
+    <li><strong>It's stateless.</strong> The server forgets you after every request. It has no memory that you asked something 2 seconds ago. That's why we send a token or cookie <em>with every single request</em> to prove who we are.</li>
+    <li><strong>Every request goes to a URL and uses a method.</strong> The URL is "where", the method is "what kind of action".</li>
+  </ul>
+
+  <h3>HTTP methods — the "verb" of a request</h3>
+  <p>The method tells the server what you want to <em>do</em> with the thing at that URL. There are several, but in practice you use these five constantly:</p>
+
+  <table>
+    <tr><th>Method</th><th>Means</th><th>Has a body?</th><th>Real example</th></tr>
+    <tr><td><code>GET</code></td><td>Read / fetch data</td><td class="nn">No</td><td>Load the list of products</td></tr>
+    <tr><td><code>POST</code></td><td>Create new data</td><td class="y">Yes</td><td>Sign up a new user</td></tr>
+    <tr><td><code>PUT</code></td><td>Replace existing data entirely</td><td class="y">Yes</td><td>Overwrite a whole profile</td></tr>
+    <tr><td><code>PATCH</code></td><td>Update part of existing data</td><td class="y">Yes</td><td>Change just the email field</td></tr>
+    <tr><td><code>DELETE</code></td><td>Remove data</td><td class="mid">Usually no</td><td>Delete a comment</td></tr>
+  </table>
+
+  <div class="note info"><span class="ico">💡</span><div class="body">"Has a body" means: does the request carry data <em>with</em> it? A <code>GET</code> just says "give me this" — no extra data needed. A <code>POST</code> says "here's a new user, create it" — it needs to carry the user data. We cover the body in full detail in Section 03.</div></div>
+
+  <h3>Status codes — the server's one-word reply</h3>
+  <p>Every response comes with a 3-digit number that summarizes what happened. You'll read these constantly while debugging, so learn the families:</p>
+  <ul>
+    <li><strong>2xx = Success.</strong> <code>200</code> OK (got it), <code>201</code> Created (your POST worked), <code>204</code> No Content (success but nothing to send back, common after DELETE).</li>
+    <li><strong>4xx = You messed up (client error).</strong> <code>400</code> Bad Request (you sent invalid data), <code>401</code> Unauthorized (you're not logged in), <code>403</code> Forbidden (logged in but not allowed), <code>404</code> Not Found (this thing doesn't exist), <code>422</code> Unprocessable (validation failed).</li>
+    <li><strong>5xx = The server messed up.</strong> <code>500</code> Internal Server Error (the server's code crashed), <code>503</code> Service Unavailable (server overloaded or down).</li>
+  </ul>
+
+  <div class="note pro"><span class="ico">🧠</span><div class="body"><strong>The mental rule:</strong> 4xx means "fix your request", 5xx means "it's not your fault, the server broke". Knowing which side the problem is on saves you hours.</div></div>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 00</span><span class="etitle">Build the vocabulary</span></div>
+    <div class="edesc">No coding yet — just make sure each of these clicks. Check off what you can answer out loud.</div>
+    <ul>
+      <li><span class="chk"></span><span>I can explain "stateless" — why we resend the token every request.</span></li>
+      <li><span class="chk"></span><span>I know which method creates data and which one reads it.</span></li>
+      <li><span class="chk"></span><span>I can say what 401 vs 403 vs 404 each mean.</span></li>
+      <li><span class="chk"></span><span>I know whether 4xx is my fault or the server's fault.</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ back to top</a>
+</section>
+
+<!-- ============ SECTION 1 ============ -->
+<section id="s1">
+  <div class="tag">Foundation · 01</div>
+  <h2><span class="emoji">🧩</span>The anatomy of a request</h2>
+  <p class="intro">Every HTTP request — no matter what library you use — is made of the same four parts. Once you see them clearly, every tool in this course is just a different way of filling these in.</p>
+
+  <h4>The four parts</h4>
+  <div class="code">
+    <div class="head"><span class="lang">A REQUEST = 4 PARTS</span></div>
+    <pre><code><span class="fn">1. URL</span>     <span class="cmt">// WHERE the request goes</span>
+   https://api.shop.com/products/42
+   └────────┬────────┘└────┬────┘└┬┘
+       host (domain)    path     id
+
+<span class="fn">2. METHOD</span>  <span class="cmt">// WHAT kind of action (GET, POST, PUT, PATCH, DELETE)</span>
+   GET
+
+<span class="fn">3. HEADERS</span> <span class="cmt">// META-INFO about the request (key: value pairs)</span>
+   {
+     <span class="str">"Authorization"</span>: <span class="str">"Bearer eyJhbGc..."</span>,  <span class="cmt">// who you are</span>
+     <span class="str">"Content-Type"</span>:  <span class="str">"application/json"</span>,    <span class="cmt">// what you're sending</span>
+     <span class="str">"Accept"</span>:        <span class="str">"application/json"</span>     <span class="cmt">// what you want back</span>
+   }
+
+<span class="fn">4. BODY</span>    <span class="cmt">// THE DATA you're sending (only for POST/PUT/PATCH)</span>
+   { <span class="str">"name"</span>: <span class="str">"Sneakers"</span>, <span class="str">"price"</span>: <span class="num">99</span> }</code></pre>
+  </div>
+
+  <h3>Headers — what they are and why they matter</h3>
+  <p>Headers are <strong>key–value pairs that describe the request</strong>, separate from the actual data. They're like the writing on the outside of an envelope: the return address, "fragile", "priority mail" — info <em>about</em> the letter, not the letter itself.</p>
+
+  <p>The three you'll use constantly:</p>
+  <ul>
+    <li><code>Content-Type</code> — tells the server <strong>what format your body is in</strong>. <code>application/json</code> means "I'm sending JSON". Without it, the server may not know how to read your data.</li>
+    <li><code>Accept</code> — tells the server <strong>what format you want back</strong>. Usually <code>application/json</code>.</li>
+    <li><code>Authorization</code> — proves <strong>who you are</strong>. Usually <code>Bearer &lt;token&gt;</code>. Because HTTP is stateless, this must be sent on every protected request.</li>
+  </ul>
+
+  <div class="note warn"><span class="ico">⚠️</span><div class="body"><strong>Headers vs Body — don't confuse them.</strong> Headers = info <em>about</em> the data (format, auth). Body = the actual data. A login request puts the email/password in the <em>body</em>, and after logging in, the returned token goes into the <em>Authorization header</em> of future requests.</div></div>
+
+  <h3>The response has the same shape</h3>
+  <p>What you get back is structured too: a <strong>status code</strong> (200, 404…), <strong>response headers</strong> (info about the response), and a <strong>response body</strong> (the actual data, usually JSON).</p>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 01</span><span class="etitle">Read a real request in your browser</span></div>
+    <div class="edesc">Open any website, press F12 → Network tab → reload the page. Click any request.</div>
+    <ul>
+      <li><span class="chk"></span><span>Find the request URL and its method.</span></li>
+      <li><span class="chk"></span><span>Find the Request Headers — spot Content-Type or Authorization.</span></li>
+      <li><span class="chk"></span><span>Find the response status code and the response body.</span></li>
+      <li><span class="chk"></span><span>Find one request that sent a body (filter by POST).</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ back to top</a>
+</section>
+
+<!-- ============ SECTION 2 ============ -->
+<section id="s2">
+  <div class="tag">Foundation · 02</div>
+  <h2><span class="emoji">📡</span>The Fetch API</h2>
+  <p class="intro"><code>fetch()</code> is the function built into every modern browser for making HTTP requests. No install, no library. It's the foundation — even Axios is essentially a friendlier wrapper around the same idea.</p>
+
+  <h3>Your first GET request, line by line</h3>
+  <div class="code">
+    <div class="head"><span class="lang">JavaScript</span><button class="copy">copy</button></div>
+    <pre><code><span class="cmt">// fetch(url) starts a request and returns a Promise.</span>
+<span class="cmt">// A Promise = "the answer isn't ready yet, but it will be."</span>
+<span class="fn">fetch</span>(<span class="str">'https://jsonplaceholder.typicode.com/users/1'</span>)
+  .<span class="fn">then</span>(response <span class="op">=></span> {
+    <span class="cmt">// 'response' arrived. But it's NOT the data yet —</span>
+    <span class="cmt">// it's an object describing the response (status, headers...).</span>
+    <span class="kw">if</span> (<span class="op">!</span>response.<span class="pr">ok</span>) {              <span class="cmt">// .ok is true for 200-299</span>
+      <span class="kw">throw new</span> <span class="fn">Error</span>(<span class="str">'HTTP '</span> <span class="op">+</span> response.<span class="pr">status</span>)
+    }
+    <span class="kw">return</span> response.<span class="fn">json</span>()        <span class="cmt">// reads the body, returns ANOTHER promise</span>
+  })
+  .<span class="fn">then</span>(user <span class="op">=></span> {
+    console.<span class="fn">log</span>(user)                <span class="cmt">// NOW we have the actual data</span>
+  })
+  .<span class="fn">catch</span>(error <span class="op">=></span> {
+    console.<span class="fn">error</span>(<span class="str">'Failed:'</span>, error)  <span class="cmt">// runs on network failure or thrown error</span>
+  })</code></pre>
+  </div>
+
+  <p>Two things confuse beginners here:</p>
+  <ul>
+    <li><strong>Why two <code>.then()</code>?</strong> The first gives you the <em>response object</em> (status, headers). Reading the body with <code>.json()</code> is itself asynchronous — the data may still be streaming in — so it returns another promise. The second <code>.then()</code> gives you the parsed data.</li>
+    <li><strong>Why check <code>response.ok</code>?</strong> See the critical warning below.</li>
+  </ul>
+
+  <div class="note bad"><span class="ico">🚨</span><div class="body"><strong>Fetch's #1 gotcha:</strong> A 404 or 500 response does <em>not</em> trigger <code>.catch()</code>. As far as fetch is concerned, the server <em>answered</em> — so the promise succeeds. <code>.catch()</code> only fires when the request couldn't be made at all (no internet, DNS failure, CORS block). <strong>You must check <code>response.ok</code> yourself</strong> to detect 4xx/5xx. This is the single most common fetch mistake.</div></div>
+
+  <h3>The <code>response</code> object — what's inside it</h3>
+  <table>
+    <tr><th>Property / method</th><th>What it gives you</th></tr>
+    <tr><td><code>response.ok</code></td><td><code>true</code> if status is 200–299, else <code>false</code></td></tr>
+    <tr><td><code>response.status</code></td><td>The number: 200, 404, 500…</td></tr>
+    <tr><td><code>response.headers</code></td><td>The response headers</td></tr>
+    <tr><td><code>response.json()</code></td><td>Reads body as JSON → returns a Promise</td></tr>
+    <tr><td><code>response.text()</code></td><td>Reads body as plain text → returns a Promise</td></tr>
+  </table>
+
+  <h3>A GET with headers (e.g. sending a token)</h3>
+  <div class="code">
+    <div class="head"><span class="lang">JavaScript</span><button class="copy">copy</button></div>
+    <pre><code><span class="kw">const</span> <span class="var">token</span> <span class="op">=</span> <span class="fn">localStorage</span>.<span class="fn">getItem</span>(<span class="str">'token'</span>)
+
+<span class="fn">fetch</span>(<span class="str">'https://api.shop.com/me'</span>, {
+  <span class="pr">method</span>: <span class="str">'GET'</span>,                 <span class="cmt">// optional — GET is the default</span>
+  <span class="pr">headers</span>: {
+    <span class="str">'Authorization'</span>: <span class="str">`Bearer </span><span class="op">${</span><span class="var">token</span><span class="op">}</span><span class="str">`</span>,
+    <span class="str">'Accept'</span>: <span class="str">'application/json'</span>
+  }
+})
+  .<span class="fn">then</span>(r <span class="op">=></span> r.<span class="fn">json</span>())
+  .<span class="fn">then</span>(me <span class="op">=></span> console.<span class="fn">log</span>(me))</code></pre>
+  </div>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 02</span><span class="etitle">Fetch practice</span></div>
+    <div class="edesc">Use the free fake API <code>https://jsonplaceholder.typicode.com</code> — it returns real JSON.</div>
+    <ul>
+      <li><span class="chk"></span><span>Fetch <code>/users</code> and log how many users there are.</span></li>
+      <li><span class="chk"></span><span>Fetch <code>/posts/5</code> and log just its <code>title</code>.</span></li>
+      <li><span class="chk"></span><span>Fetch <code>/posts/99999</code> and prove that <code>.catch()</code> does NOT fire — instead check <code>response.ok</code>.</span></li>
+      <li><span class="chk"></span><span>Log <code>response.status</code> for both a working and a broken request.</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ back to top</a>
+</section>
+
+<!-- ============ SECTION 3 ============ -->
+<section id="s3">
+  <div class="tag">Foundation · 03</div>
+  <h2><span class="emoji">📦</span>The request body, deeply</h2>
+  <p class="intro">You asked specifically about this. The "body" is the data you send <em>with</em> a request. It's where almost all confusion about POST lives — so we'll go slow and cover every piece.</p>
+
+  <h3>What is the body, really?</h3>
+  <p>When you read data (<code>GET</code>), you don't need to send anything — the URL says everything ("give me user 42"). But when you <strong>create or update</strong> data, you have to send the actual data. That data goes in the <strong>body</strong>.</p>
+
+  <div class="analogy">
+    <div class="label">Envelope analogy, continued</div>
+    <p>The URL is the address on the envelope. The headers are the notes on the outside ("fragile", "from: me"). The <strong>body is the letter inside the envelope</strong> — the real content you're shipping. A GET is an empty envelope asking for something back. A POST has a letter inside.</p>
+  </div>
+
+  <h3>The 3 things every POST needs</h3>
+  <div class="code">
+    <div class="head"><span class="lang">JavaScript — a complete POST</span><button class="copy">copy</button></div>
+    <pre><code><span class="kw">const</span> <span class="var">newPost</span> <span class="op">=</span> {
+  <span class="pr">title</span>: <span class="str">'My first post'</span>,
+  <span class="pr">body</span>: <span class="str">'Hello world'</span>,
+  <span class="pr">userId</span>: <span class="num">1</span>
+}
+
+<span class="fn">fetch</span>(<span class="str">'https://jsonplaceholder.typicode.com/posts'</span>, {
+
+  <span class="pr">method</span>: <span class="str">'POST'</span>,                          <span class="cmt">// 1️⃣ THE METHOD: must be POST to create</span>
+
+  <span class="pr">headers</span>: {                               <span class="cmt">// 2️⃣ THE HEADER: tell server it's JSON</span>
+    <span class="str">'Content-Type'</span>: <span class="str">'application/json'</span>
+  },
+
+  <span class="pr">body</span>: <span class="obj">JSON</span>.<span class="fn">stringify</span>(<span class="var">newPost</span>)         <span class="cmt">// 3️⃣ THE BODY: the actual data</span>
+
+})
+  .<span class="fn">then</span>(r <span class="op">=></span> r.<span class="fn">json</span>())
+  .<span class="fn">then</span>(created <span class="op">=></span> console.<span class="fn">log</span>(<span class="str">'Server created:'</span>, created))</code></pre>
+  </div>
+
+  <h4>Why <code>JSON.stringify()</code>? This is crucial.</h4>
+  <p>HTTP bodies can only carry <strong>text</strong>, not JavaScript objects. Your <code>newPost</code> is a live JS object that only exists in your browser's memory. To ship it over the wire, you must <strong>convert it to a text string</strong> first. That's exactly what <code>JSON.stringify()</code> does:</p>
+  <div class="code">
+    <div class="head"><span class="lang">JavaScript — what stringify does</span></div>
+    <pre><code><span class="kw">const</span> <span class="var">obj</span> <span class="op">=</span> { <span class="pr">title</span>: <span class="str">'Hi'</span>, <span class="pr">userId</span>: <span class="num">1</span> }   <span class="cmt">// a JS object (in memory)</span>
+
+<span class="obj">JSON</span>.<span class="fn">stringify</span>(<span class="var">obj</span>)
+<span class="cmt">// → '{"title":"Hi","userId":1}'  ← now it's a TEXT STRING, shippable</span></code></pre>
+  </div>
+
+  <div class="note warn"><span class="ico">⚠️</span><div class="body"><strong>Two mistakes that break every beginner's POST:</strong><br>1. Forgetting <code>JSON.stringify()</code> and passing the object directly → the server receives <code>[object Object]</code> garbage.<br>2. Forgetting the <code>Content-Type: application/json</code> header → the server doesn't know your text is JSON and refuses to parse it.<br>You need <em>both</em>, every time.</div></div>
+
+  <h3>The body isn't always JSON</h3>
+  <p>JSON is the most common, but the body can be other formats. The <code>Content-Type</code> header always tells the server which one:</p>
+  <table>
+    <tr><th>Content-Type</th><th>Body format</th><th>When you use it</th></tr>
+    <tr><td><code>application/json</code></td><td><code>JSON.stringify(obj)</code></td><td>99% of modern APIs</td></tr>
+    <tr><td><code>multipart/form-data</code></td><td><code>FormData</code> object</td><td>Uploading files / images</td></tr>
+    <tr><td><code>application/x-www-form-urlencoded</code></td><td><code>URLSearchParams</code></td><td>Classic HTML form submits</td></tr>
+    <tr><td><code>text/plain</code></td><td>a plain string</td><td>Rare, raw text</td></tr>
+  </table>
+
+  <h4>File upload example (don't set Content-Type yourself!)</h4>
+  <div class="code">
+    <div class="head"><span class="lang">JavaScript — uploading a file</span><button class="copy">copy</button></div>
+    <pre><code><span class="kw">const</span> <span class="var">formData</span> <span class="op">=</span> <span class="kw">new</span> <span class="fn">FormData</span>()
+<span class="var">formData</span>.<span class="fn">append</span>(<span class="str">'avatar'</span>, fileInput.<span class="pr">files</span>[<span class="num">0</span>])
+<span class="var">formData</span>.<span class="fn">append</span>(<span class="str">'userId'</span>, <span class="str">'42'</span>)
+
+<span class="fn">fetch</span>(<span class="str">'/api/upload'</span>, {
+  <span class="pr">method</span>: <span class="str">'POST'</span>,
+  <span class="pr">body</span>: <span class="var">formData</span>
+  <span class="cmt">// ⚠️ DO NOT set Content-Type here! The browser sets it automatically</span>
+  <span class="cmt">//    with a special "boundary" value. Setting it yourself breaks uploads.</span>
+})</code></pre>
+  </div>
+
+  <h3>PUT and PATCH bodies — the difference</h3>
+  <div class="code">
+    <div class="head"><span class="lang">JavaScript — PUT vs PATCH</span><button class="copy">copy</button></div>
+    <pre><code><span class="cmt">// PUT = replace the ENTIRE resource. Send ALL fields.</span>
+<span class="fn">fetch</span>(<span class="str">'/api/users/1'</span>, {
+  <span class="pr">method</span>: <span class="str">'PUT'</span>,
+  <span class="pr">headers</span>: { <span class="str">'Content-Type'</span>: <span class="str">'application/json'</span> },
+  <span class="pr">body</span>: <span class="obj">JSON</span>.<span class="fn">stringify</span>({
+    <span class="pr">name</span>: <span class="str">'Alice'</span>, <span class="pr">email</span>: <span class="str">'alice@new.com'</span>, <span class="pr">age</span>: <span class="num">30</span>  <span class="cmt">// every field</span>
+  })
+})
+
+<span class="cmt">// PATCH = update only SOME fields. Send just what changed.</span>
+<span class="fn">fetch</span>(<span class="str">'/api/users/1'</span>, {
+  <span class="pr">method</span>: <span class="str">'PATCH'</span>,
+  <span class="pr">headers</span>: { <span class="str">'Content-Type'</span>: <span class="str">'application/json'</span> },
+  <span class="pr">body</span>: <span class="obj">JSON</span>.<span class="fn">stringify</span>({ <span class="pr">email</span>: <span class="str">'alice@new.com'</span> })  <span class="cmt">// only email</span>
+})</code></pre>
+  </div>
+
+  <div class="note info"><span class="ico">💡</span><div class="body"><strong>When reading the response body too:</strong> remember you still call <code>response.json()</code> to parse what the server sent back. The body concept works both ways — you send a body, and you read the response body.</div></div>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 03</span><span class="etitle">Master the body</span></div>
+    <ul>
+      <li><span class="chk"></span><span>POST a new post to <code>/posts</code> with title, body, userId. Log the returned object.</span></li>
+      <li><span class="chk"></span><span>Deliberately forget <code>JSON.stringify</code> and inspect what gets sent (Network tab).</span></li>
+      <li><span class="chk"></span><span>PATCH <code>/posts/1</code> to change only the title.</span></li>
+      <li><span class="chk"></span><span>PUT <code>/posts/1</code> with the full object and compare to PATCH.</span></li>
+      <li><span class="chk"></span><span>Build a <code>FormData</code> object and log its entries with <code>for...of</code>.</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ back to top</a>
+</section>
+
+<!-- ============ SECTION 4 ============ -->
+<section id="s4">
+  <div class="tag">Foundation · 04</div>
+  <h2><span class="emoji">⏳</span>Promises & async/await</h2>
+  <p class="intro">Network requests take time. JavaScript doesn't freeze waiting for them — it uses Promises. Understanding this is non-negotiable; every HTTP tool returns promises.</p>
+
+  <h3>What is a Promise?</h3>
+  <p>A <strong>Promise</strong> is an object that represents a value that <em>isn't ready yet but will be</em>. It's a placeholder for a future result.</p>
+  <div class="analogy">
+    <div class="label">The pizza buzzer</div>
+    <p>You order pizza and they hand you a buzzer. The buzzer isn't pizza — it's a <em>promise</em> of pizza. You can keep doing other things. When it buzzes (<strong>resolves</strong>), you get your pizza (the data). If the kitchen burns it (<strong>rejects</strong>), you get an apology (an error). A Promise has exactly these three states: <strong>pending</strong> → then either <strong>fulfilled</strong> or <strong>rejected</strong>.</p>
+  </div>
+
+  <h3>From <code>.then()</code> chains to <code>async/await</code></h3>
+  <p><code>.then()</code> works but gets ugly when requests depend on each other. <code>async/await</code> is newer syntax that lets you write asynchronous code that <em>reads</em> like normal top-to-bottom code.</p>
+  <div class="code">
+    <div class="head"><span class="lang">JavaScript — same thing, two styles</span><button class="copy">copy</button></div>
+    <pre><code><span class="cmt">// ❌ .then() chain — works, but nesting gets painful</span>
+<span class="fn">fetch</span>(<span class="str">'/api/users/1'</span>)
+  .<span class="fn">then</span>(r <span class="op">=></span> r.<span class="fn">json</span>())
+  .<span class="fn">then</span>(user <span class="op">=></span> <span class="fn">fetch</span>(<span class="str">`/api/posts?userId=</span><span class="op">${</span>user.<span class="pr">id</span><span class="op">}</span><span class="str">`</span>))
+  .<span class="fn">then</span>(r <span class="op">=></span> r.<span class="fn">json</span>())
+  .<span class="fn">then</span>(posts <span class="op">=></span> console.<span class="fn">log</span>(posts))
+
+<span class="cmt">// ✅ async/await — clean, linear, easy to debug</span>
+<span class="kw">async function</span> <span class="fn">loadUserPosts</span>() {
+  <span class="kw">const</span> <span class="var">userRes</span> <span class="op">=</span> <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">'/api/users/1'</span>)
+  <span class="kw">const</span> <span class="var">user</span> <span class="op">=</span> <span class="kw">await</span> <span class="var">userRes</span>.<span class="fn">json</span>()
+
+  <span class="kw">const</span> <span class="var">postsRes</span> <span class="op">=</span> <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">`/api/posts?userId=</span><span class="op">${</span><span class="var">user</span>.<span class="pr">id</span><span class="op">}</span><span class="str">`</span>)
+  <span class="kw">const</span> <span class="var">posts</span> <span class="op">=</span> <span class="kw">await</span> <span class="var">postsRes</span>.<span class="fn">json</span>()
+
+  console.<span class="fn">log</span>(<span class="var">posts</span>)
+}</code></pre>
+  </div>
+
+  <p>The two keywords:</p>
+  <ul>
+    <li><code>async</code> — put it before a function. It marks the function as asynchronous and lets you use <code>await</code> inside. An <code>async</code> function always returns a Promise.</li>
+    <li><code>await</code> — put it before a promise. It <strong>pauses that function</strong> until the promise resolves, then gives you the resolved value. It does NOT freeze the whole browser — only that function waits.</li>
+  </ul>
+
+  <h3>Parallel requests — a huge speed win</h3>
+  <p>If two requests don't depend on each other, <code>await</code>-ing them one after another is wasteful — you wait for the first to fully finish before even starting the second. <code>Promise.all()</code> fires them at the same time.</p>
+  <div class="code">
+    <div class="head"><span class="lang">JavaScript</span><button class="copy">copy</button></div>
+    <pre><code><span class="cmt">// ❌ Sequential: total time = users time + posts time</span>
+<span class="kw">const</span> <span class="var">users</span> <span class="op">=</span> <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">'/api/users'</span>).<span class="fn">then</span>(r <span class="op">=></span> r.<span class="fn">json</span>())
+<span class="kw">const</span> <span class="var">posts</span> <span class="op">=</span> <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">'/api/posts'</span>).<span class="fn">then</span>(r <span class="op">=></span> r.<span class="fn">json</span>())
+
+<span class="cmt">// ✅ Parallel: total time = whichever is SLOWER (not the sum)</span>
+<span class="kw">const</span> [<span class="var">users</span>, <span class="var">posts</span>] <span class="op">=</span> <span class="kw">await</span> <span class="obj">Promise</span>.<span class="fn">all</span>([
+  <span class="fn">fetch</span>(<span class="str">'/api/users'</span>).<span class="fn">then</span>(r <span class="op">=></span> r.<span class="fn">json</span>()),
+  <span class="fn">fetch</span>(<span class="str">'/api/posts'</span>).<span class="fn">then</span>(r <span class="op">=></span> r.<span class="fn">json</span>())
+])</code></pre>
+  </div>
+
+  <div class="note pro"><span class="ico">🚀</span><div class="body"><code>Promise.all</code> rejects if <em>any one</em> request fails. If you want all of them to run and just see which succeeded/failed, use <code>Promise.allSettled()</code> instead — it never rejects and gives you a status for each.</div></div>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 04</span><span class="etitle">Async mastery</span></div>
+    <ul>
+      <li><span class="chk"></span><span>Rewrite a <code>.then()</code> chain into an <code>async</code> function.</span></li>
+      <li><span class="chk"></span><span>Fetch <code>/users</code> and <code>/posts</code> in parallel with <code>Promise.all</code> and time both approaches with <code>console.time</code>.</span></li>
+      <li><span class="chk"></span><span>Use <code>Promise.allSettled</code> with one URL that 404s — see how it still resolves.</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ back to top</a>
+</section>
+
+<!-- ============ SECTION 5 ============ -->
+<section id="s5">
+  <div class="tag">Foundation · 05</div>
+  <h2><span class="emoji">🛡️</span>Error handling done right</h2>
+  <p class="intro">Real apps fail constantly: bad networks, expired tokens, server crashes. Good error handling is what separates a toy from a product.</p>
+
+  <h3>The two kinds of failure</h3>
+  <ul>
+    <li><strong>Network failure</strong> — the request never reached the server (offline, DNS error, CORS block). With fetch, this triggers <code>.catch()</code> / the <code>catch</code> block.</li>
+    <li><strong>HTTP error response</strong> — the server answered, but with a 4xx or 5xx. With fetch, this does NOT throw — you detect it via <code>response.ok</code>.</li>
+  </ul>
+
+  <h3>A robust fetch wrapper you can reuse everywhere</h3>
+  <div class="code">
+    <div class="head"><span class="lang">JavaScript — apiFetch helper</span><button class="copy">copy</button></div>
+    <pre><code><span class="kw">async function</span> <span class="fn">apiFetch</span>(url, options <span class="op">=</span> {}) {
+  <span class="kw">const</span> <span class="var">token</span> <span class="op">=</span> <span class="fn">localStorage</span>.<span class="fn">getItem</span>(<span class="str">'token'</span>)
+
+  <span class="kw">const</span> <span class="var">res</span> <span class="op">=</span> <span class="kw">await</span> <span class="fn">fetch</span>(url, {
+    <span class="op">...</span>options,
+    <span class="pr">headers</span>: {
+      <span class="str">'Content-Type'</span>: <span class="str">'application/json'</span>,
+      <span class="op">...</span>(<span class="var">token</span> <span class="op">&&</span> { <span class="str">'Authorization'</span>: <span class="str">`Bearer </span><span class="op">${</span><span class="var">token</span><span class="op">}</span><span class="str">`</span> }),
+      <span class="op">...</span>options.<span class="pr">headers</span>          <span class="cmt">// let callers add/override headers</span>
+    }
+  })
+
+  <span class="kw">if</span> (<span class="op">!</span><span class="var">res</span>.<span class="pr">ok</span>) {                  <span class="cmt">// turn 4xx/5xx into a real error</span>
+    <span class="kw">const</span> <span class="var">errBody</span> <span class="op">=</span> <span class="kw">await</span> <span class="var">res</span>.<span class="fn">json</span>().<span class="fn">catch</span>(() <span class="op">=></span> ({}))
+    <span class="kw">throw new</span> <span class="fn">Error</span>(<span class="var">errBody</span>.<span class="pr">message</span> <span class="op">||</span> <span class="str">`Error </span><span class="op">${</span><span class="var">res</span>.<span class="pr">status</span><span class="op">}</span><span class="str">`</span>)
+  }
+
+  <span class="kw">if</span> (<span class="var">res</span>.<span class="pr">status</span> <span class="op">===</span> <span class="num">204</span>) <span class="kw">return</span> <span class="kw">null</span>  <span class="cmt">// No Content — nothing to parse</span>
+  <span class="kw">return</span> <span class="var">res</span>.<span class="fn">json</span>()
+}
+
+<span class="cmt">// Now every call is one clean line:</span>
+<span class="kw">try</span> {
+  <span class="kw">const</span> <span class="var">user</span> <span class="op">=</span> <span class="kw">await</span> <span class="fn">apiFetch</span>(<span class="str">'/api/users/1'</span>)
+} <span class="kw">catch</span> (e) {
+  <span class="fn">showToast</span>(e.<span class="pr">message</span>)   <span class="cmt">// show the user a friendly message</span>
+}</code></pre>
+  </div>
+
+  <div class="note ok"><span class="ico">✅</span><div class="body">Notice the <code>204</code> check. After a DELETE the server often returns "No Content" — calling <code>.json()</code> on an empty body throws. Always guard for it.</div></div>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 05</span><span class="etitle">Bulletproof your requests</span></div>
+    <ul>
+      <li><span class="chk"></span><span>Build your own <code>apiFetch</code> wrapper with auth + error handling.</span></li>
+      <li><span class="chk"></span><span>Trigger a network error (turn off wifi) and confirm <code>catch</code> fires.</span></li>
+      <li><span class="chk"></span><span>Trigger a 404 and confirm your wrapper throws a readable message.</span></li>
+      <li><span class="chk"></span><span>DELETE something that returns 204 and confirm no parse error.</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ back to top</a>
+</section>
+
+<!-- ============ SECTION 6 ============ -->
+<section id="s6">
+  <div class="tag">Axios · 06</div>
+  <h2><span class="emoji">🪝</span>What Axios is & why it exists</h2>
+  <p class="intro">Axios is a popular HTTP client library. You install it. The whole point is that it removes the repetitive, error-prone parts of fetch so you write less code and make fewer mistakes.</p>
+
+  <h3>What Axios does for you automatically</h3>
+  <table>
+    <tr><th>Annoyance with fetch</th><th>How Axios fixes it</th></tr>
+    <tr><td>You must call <code>JSON.stringify()</code> on the body</td><td class="y">Pass the object — Axios stringifies it</td></tr>
+    <tr><td>You must call <code>response.json()</code></td><td class="y">Data is ready at <code>response.data</code></td></tr>
+    <tr><td>4xx/5xx don't throw — you check <code>.ok</code></td><td class="y">Throws automatically, caught in <code>catch</code></td></tr>
+    <tr><td>No built-in timeout</td><td class="y"><code>timeout: 5000</code> option</td></tr>
+    <tr><td>Repeating headers everywhere</td><td class="y">Instances + interceptors (next sections)</td></tr>
+    <tr><td>Upload progress is painful</td><td class="y"><code>onUploadProgress</code> callback</td></tr>
+  </table>
+
+  <h3>Install and basic use</h3>
+  <div class="code">
+    <div class="head"><span class="lang">Terminal</span></div>
+    <pre><code>npm install axios</code></pre>
+  </div>
+  <div class="code">
+    <div class="head"><span class="lang">JavaScript — notice how short these are</span><button class="copy">copy</button></div>
+    <pre><code><span class="kw">import</span> axios <span class="kw">from</span> <span class="str">'axios'</span>
+
+<span class="cmt">// GET — data is already parsed, sitting on response.data</span>
+<span class="kw">const</span> <span class="var">res</span> <span class="op">=</span> <span class="kw">await</span> axios.<span class="fn">get</span>(<span class="str">'/api/users/1'</span>)
+console.<span class="fn">log</span>(<span class="var">res</span>.<span class="pr">data</span>)     <span class="cmt">// the user object — no .json() call needed</span>
+console.<span class="fn">log</span>(<span class="var">res</span>.<span class="pr">status</span>)   <span class="cmt">// 200</span>
+
+<span class="cmt">// POST — pass the object directly, no JSON.stringify, no headers</span>
+<span class="kw">const</span> <span class="var">created</span> <span class="op">=</span> <span class="kw">await</span> axios.<span class="fn">post</span>(<span class="str">'/api/users'</span>, {
+  <span class="pr">name</span>: <span class="str">'Alice'</span>, <span class="pr">email</span>: <span class="str">'alice@test.com'</span>
+})
+
+<span class="cmt">// PUT / PATCH / DELETE — same pattern</span>
+<span class="kw">await</span> axios.<span class="fn">put</span>(<span class="str">'/api/users/1'</span>, { <span class="pr">name</span>: <span class="str">'Alice 2'</span> })
+<span class="kw">await</span> axios.<span class="fn">patch</span>(<span class="str">'/api/users/1'</span>, { <span class="pr">email</span>: <span class="str">'new@test.com'</span> })
+<span class="kw">await</span> axios.<span class="fn">delete</span>(<span class="str">'/api/users/1'</span>)</code></pre>
+  </div>
+
+  <h3>Error handling with Axios</h3>
+  <div class="code">
+    <div class="head"><span class="lang">JavaScript</span><button class="copy">copy</button></div>
+    <pre><code><span class="kw">try</span> {
+  <span class="kw">const</span> <span class="var">res</span> <span class="op">=</span> <span class="kw">await</span> axios.<span class="fn">get</span>(<span class="str">'/api/users/99999'</span>)
+} <span class="kw">catch</span> (error) {
+  <span class="kw">if</span> (error.<span class="pr">response</span>) {
+    <span class="cmt">// Server responded with 4xx/5xx</span>
+    console.<span class="fn">log</span>(error.<span class="pr">response</span>.<span class="pr">status</span>)   <span class="cmt">// 404</span>
+    console.<span class="fn">log</span>(error.<span class="pr">response</span>.<span class="pr">data</span>)     <span class="cmt">// the server's error body</span>
+  } <span class="kw">else</span> <span class="kw">if</span> (error.<span class="pr">request</span>) {
+    <span class="cmt">// Request was sent but no response (network down)</span>
+    console.<span class="fn">log</span>(<span class="str">'No response — network issue'</span>)
+  } <span class="kw">else</span> {
+    console.<span class="fn">log</span>(<span class="str">'Setup error:'</span>, error.<span class="pr">message</span>)
+  }
+}</code></pre>
+  </div>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 06</span><span class="etitle">Switch from fetch to Axios</span></div>
+    <ul>
+      <li><span class="chk"></span><span>Install axios in a small project.</span></li>
+      <li><span class="chk"></span><span>Rewrite your Section-02 GET using <code>axios.get</code> and read <code>res.data</code>.</span></li>
+      <li><span class="chk"></span><span>POST an object without <code>JSON.stringify</code> and confirm it works.</span></li>
+      <li><span class="chk"></span><span>Catch a 404 and log <code>error.response.status</code>.</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ back to top</a>
+</section>
+
+<!-- ============ SECTION 7 ============ -->
+<section id="s7">
+  <div class="tag">Axios · 07</div>
+  <h2><span class="emoji">⚙️</span>Axios instances</h2>
+  <p class="intro">In a real app, every request goes to the same base URL and needs the same headers. Repeating that is wasteful and bug-prone. An <strong>instance</strong> is a pre-configured copy of Axios with those defaults baked in.</p>
+
+  <h3>The problem an instance solves</h3>
+  <p>Without an instance, you repeat the base URL and headers in every single call:</p>
+  <div class="code">
+    <div class="head"><span class="lang">JavaScript — repetitive</span></div>
+    <pre><code>axios.<span class="fn">get</span>(<span class="str">'https://api.shop.com/v1/users'</span>, { <span class="pr">headers</span>: {<span class="op">...</span>} })
+axios.<span class="fn">get</span>(<span class="str">'https://api.shop.com/v1/posts'</span>, { <span class="pr">headers</span>: {<span class="op">...</span>} })
+axios.<span class="fn">get</span>(<span class="str">'https://api.shop.com/v1/orders'</span>, { <span class="pr">headers</span>: {<span class="op">...</span>} })
+<span class="cmt">// the base URL and headers repeated forever 😩</span></code></pre>
+  </div>
+
+  <h3>The solution: configure once</h3>
+  <div class="code">
+    <div class="head"><span class="lang">JavaScript — lib/api.js</span><button class="copy">copy</button></div>
+    <pre><code><span class="kw">import</span> axios <span class="kw">from</span> <span class="str">'axios'</span>
+
+<span class="kw">const</span> <span class="var">api</span> <span class="op">=</span> axios.<span class="fn">create</span>({
+  <span class="pr">baseURL</span>: <span class="str">'https://api.shop.com/v1'</span>,   <span class="cmt">// prepended to every request</span>
+  <span class="pr">timeout</span>: <span class="num">10000</span>,                        <span class="cmt">// give up after 10s</span>
+  <span class="pr">headers</span>: { <span class="str">'Content-Type'</span>: <span class="str">'application/json'</span> }
+})
+
+<span class="kw">export default</span> <span class="var">api</span>
+
+<span class="cmt">// Now everywhere else — short and consistent:</span>
+<span class="kw">import</span> api <span class="kw">from</span> <span class="str">'./lib/api'</span>
+
+api.<span class="fn">get</span>(<span class="str">'/users'</span>)    <span class="cmt">// → https://api.shop.com/v1/users</span>
+api.<span class="fn">get</span>(<span class="str">'/posts'</span>)    <span class="cmt">// → https://api.shop.com/v1/posts</span></code></pre>
+  </div>
+
+  <div class="note ok"><span class="ico">✅</span><div class="body">One file (<code>lib/api.js</code>) becomes the single source of truth for how your app talks to the backend. Change the base URL once (e.g. switching from staging to production) and the whole app follows.</div></div>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 07</span><span class="etitle">Create your API instance</span></div>
+    <ul>
+      <li><span class="chk"></span><span>Make a <code>lib/api.js</code> with baseURL pointing at jsonplaceholder.</span></li>
+      <li><span class="chk"></span><span>Set a 5-second timeout.</span></li>
+      <li><span class="chk"></span><span>Import it elsewhere and fetch <code>/users</code> with just <code>api.get('/users')</code>.</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ back to top</a>
+</section>
+
+<!-- ============ SECTION 8 ============ -->
+<section id="s8">
+  <div class="tag">Axios · 08</div>
+  <h2><span class="emoji">🔌</span>Interceptors — explained from zero</h2>
+  <p class="intro">You asked exactly this. An interceptor is one of the most useful Axios features, and it's simpler than the name suggests.</p>
+
+  <h3>What is an interceptor?</h3>
+  <p>An <strong>interceptor</strong> is a function that runs <em>automatically</em> on <strong>every</strong> request before it's sent, or on every response before your code sees it. "Intercept" literally means "to stop and act on something in transit". You set it up once, and it runs for every request forever — you never have to remember to call it.</p>
+
+  <div class="analogy">
+    <div class="label">The airport security checkpoint</div>
+    <p>Imagine every passenger (request) leaving an airport. Instead of telling each passenger individually to show their passport, you put one <strong>checkpoint</strong> at the exit. Every passenger automatically passes through it. A <strong>request interceptor</strong> is that checkpoint — it stamps every outgoing request (e.g. attaches your token) without you doing it manually each time. A <strong>response interceptor</strong> is a checkpoint on the way <em>in</em> — it inspects every arriving response (e.g. catches "your token expired" and logs you out).</p>
+  </div>
+
+  <h3>Why you genuinely need them</h3>
+  <p>Two problems show up in every real app:</p>
+  <ol>
+    <li><strong>Auth tokens.</strong> Almost every request needs <code>Authorization: Bearer &lt;token&gt;</code>. Without an interceptor you'd add that line manually to dozens of calls — and forget some. A request interceptor adds it to all of them in one place.</li>
+    <li><strong>Expired sessions.</strong> When a token expires, the server returns <code>401</code> on <em>any</em> request. You want to log the user out and redirect to login — once, globally, not in 50 different catch blocks. A response interceptor handles every 401 in one spot.</li>
+  </ol>
+
+  <h3>Request interceptor — attach the token to every request</h3>
+  <div class="code">
+    <div class="head"><span class="lang">JavaScript — lib/api.js (continued)</span><button class="copy">copy</button></div>
+    <pre><code><span class="cmt">// Runs BEFORE every request leaves. Receives the request config,</span>
+<span class="cmt">// you modify it, then return it.</span>
+api.<span class="pr">interceptors</span>.<span class="pr">request</span>.<span class="fn">use</span>((config) <span class="op">=></span> {
+  <span class="kw">const</span> <span class="var">token</span> <span class="op">=</span> <span class="fn">localStorage</span>.<span class="fn">getItem</span>(<span class="str">'token'</span>)
+  <span class="kw">if</span> (<span class="var">token</span>) {
+    config.<span class="pr">headers</span>.<span class="pr">Authorization</span> <span class="op">=</span> <span class="str">`Bearer </span><span class="op">${</span><span class="var">token</span><span class="op">}</span><span class="str">`</span>
+  }
+  <span class="kw">return</span> config   <span class="cmt">// ⚠️ MUST return config, or no request goes out</span>
+})
+
+<span class="cmt">// From now on, EVERY api.get / api.post automatically carries</span>
+<span class="cmt">// the token. You never write the Authorization header again.</span></code></pre>
+  </div>
+
+  <h3>Response interceptor — handle 401 globally</h3>
+  <div class="code">
+    <div class="head"><span class="lang">JavaScript</span><button class="copy">copy</button></div>
+    <pre><code><span class="cmt">// Takes TWO functions:</span>
+<span class="cmt">//   1st runs on successful responses (just pass it through)</span>
+<span class="cmt">//   2nd runs on errors (here we catch expired tokens)</span>
+api.<span class="pr">interceptors</span>.<span class="pr">response</span>.<span class="fn">use</span>(
+  (response) <span class="op">=></span> response,                <span class="cmt">// success → unchanged</span>
+
+  (error) <span class="op">=></span> {                          <span class="cmt">// error → inspect it</span>
+    <span class="kw">if</span> (error.<span class="pr">response</span>?.<span class="pr">status</span> <span class="op">===</span> <span class="num">401</span>) {
+      <span class="fn">localStorage</span>.<span class="fn">removeItem</span>(<span class="str">'token'</span>)   <span class="cmt">// token is dead, clear it</span>
+      window.<span class="pr">location</span>.<span class="pr">href</span> <span class="op">=</span> <span class="str">'/login'</span>     <span class="cmt">// send user to login</span>
+    }
+    <span class="kw">return</span> <span class="obj">Promise</span>.<span class="fn">reject</span>(error)         <span class="cmt">// still reject so local catch can run too</span>
+  }
+)</code></pre>
+  </div>
+
+  <div class="note pro"><span class="ico">🚀</span><div class="body"><strong>Other real uses for interceptors:</strong> adding a loading spinner on every request start and removing it on finish; logging all requests for debugging; automatically refreshing an expired token and retrying the failed request; adding a request ID header for tracing. They're the central place to apply logic to <em>all</em> traffic.</div></div>
+
+  <div class="note warn"><span class="ico">⚠️</span><div class="body">A request interceptor <strong>must return <code>config</code></strong>, and a response interceptor must return the response (or reject). If you forget, requests silently break — this is the most common interceptor bug.</div></div>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 08</span><span class="etitle">Wire up interceptors</span></div>
+    <ul>
+      <li><span class="chk"></span><span>Add a request interceptor that attaches a fake token from localStorage.</span></li>
+      <li><span class="chk"></span><span>Open the Network tab and confirm the Authorization header appears on every request.</span></li>
+      <li><span class="chk"></span><span>Add a response interceptor that <code>console.log</code>s the status of every response.</span></li>
+      <li><span class="chk"></span><span>Add 401 handling that clears the token (simulate by hitting a protected endpoint).</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ back to top</a>
+</section>
+
+<!-- ============ SECTION 9 ============ -->
+<section id="s9">
+  <div class="tag">TanStack Query · 09</div>
+  <h2><span class="emoji">🗃️</span>TanStack Query — the problem it solves</h2>
+  <p class="intro">TanStack Query (formerly React Query) is the biggest leap in this course. It's not about <em>how</em> to fetch — fetch and Axios already do that. It's about managing <strong>server data inside your app</strong>: caching it, keeping it fresh, sharing it between components.</p>
+
+  <h3>First: "client state" vs "server state"</h3>
+  <p>This distinction is the key insight. Your app has two kinds of data:</p>
+  <ul>
+    <li><strong>Client state</strong> — data that lives only in the browser and you fully own: is a modal open? what's the dark-mode toggle? what's typed in this form? It's instant and always "correct".</li>
+    <li><strong>Server state</strong> — data that lives on a server and you only have a <em>copy</em> of: the user list, products, posts. It can become stale (someone else edited it), it needs loading/error states, and it can be needed by many components at once.</li>
+  </ul>
+  <p>TanStack Query is built specifically to manage <strong>server state</strong>, which is much harder than people expect.</p>
+
+  <h3>The pain without it</h3>
+  <div class="code">
+    <div class="head"><span class="lang">React — manual fetching (what you'd write otherwise)</span></div>
+    <pre><code><span class="kw">function</span> <span class="fn">UserList</span>() {
+  <span class="kw">const</span> [data, setData] <span class="op">=</span> <span class="fn">useState</span>(<span class="kw">null</span>)
+  <span class="kw">const</span> [loading, setLoading] <span class="op">=</span> <span class="fn">useState</span>(<span class="kw">true</span>)
+  <span class="kw">const</span> [error, setError] <span class="op">=</span> <span class="fn">useState</span>(<span class="kw">null</span>)
+
+  <span class="fn">useEffect</span>(() <span class="op">=></span> {
+    <span class="fn">setLoading</span>(<span class="kw">true</span>)
+    <span class="fn">fetch</span>(<span class="str">'/api/users'</span>)
+      .<span class="fn">then</span>(r <span class="op">=></span> r.<span class="fn">json</span>())
+      .<span class="fn">then</span>(d <span class="op">=></span> { <span class="fn">setData</span>(d); <span class="fn">setLoading</span>(<span class="kw">false</span>) })
+      .<span class="fn">catch</span>(e <span class="op">=></span> { <span class="fn">setError</span>(e); <span class="fn">setLoading</span>(<span class="kw">false</span>) })
+  }, [])
+
+  <span class="cmt">// And this is just ONE component. You repeat ALL of this</span>
+  <span class="cmt">// in every component that fetches. Plus you get:</span>
+  <span class="cmt">// ✗ no caching — refetches every mount</span>
+  <span class="cmt">// ✗ no sharing — two components = two identical requests</span>
+  <span class="cmt">// ✗ no background refresh, no retry, no dedup</span>
+}</code></pre>
+  </div>
+
+  <h3>What TanStack Query gives you for free</h3>
+  <div class="grid">
+    <div class="card"><h5 style="color:var(--acc3)">🧊 Caching</h5><ul><li>Fetched data is stored by key</li><li>Reused instantly on next mount</li><li>No flash of "loading" on revisit</li></ul></div>
+    <div class="card"><h5 style="color:var(--acc)">🔄 Background refresh</h5><ul><li>Refetches when you refocus the tab</li><li>Keeps stale data on screen meanwhile</li><li>UI updates silently when fresh data arrives</li></ul></div>
+    <div class="card"><h5 style="color:var(--acc2)">🤝 Deduplication</h5><ul><li>10 components ask for the same data</li><li>Only ONE request is sent</li><li>All share the result</li></ul></div>
+    <div class="card"><h5 style="color:var(--acc4)">📦 States built-in</h5><ul><li><code>isLoading</code>, <code>isError</code>, <code>data</code></li><li>Retries on failure automatically</li><li>Pagination & infinite scroll helpers</li></ul></div>
+  </div>
+
+  <h3>Setup</h3>
+  <div class="code">
+    <div class="head"><span class="lang">Terminal</span></div>
+    <pre><code>npm install @tanstack/react-query</code></pre>
+  </div>
+  <div class="code">
+    <div class="head"><span class="lang">React — main.jsx (wrap your whole app once)</span><button class="copy">copy</button></div>
+    <pre><code><span class="kw">import</span> { QueryClient, QueryClientProvider } <span class="kw">from</span> <span class="str">'@tanstack/react-query'</span>
+
+<span class="cmt">// The QueryClient is the brain — it holds the cache.</span>
+<span class="kw">const</span> <span class="var">queryClient</span> <span class="op">=</span> <span class="kw">new</span> <span class="fn">QueryClient</span>({
+  <span class="pr">defaultOptions</span>: {
+    <span class="pr">queries</span>: {
+      <span class="pr">staleTime</span>: <span class="num">60</span> <span class="op">*</span> <span class="num">1000</span>,   <span class="cmt">// data stays "fresh" 1 min (see §11)</span>
+      <span class="pr">retry</span>: <span class="num">2</span>                  <span class="cmt">// retry a failed request twice</span>
+    }
+  }
+})
+
+<span class="cmt">// Provider makes the cache available to the whole component tree.</span>
+&lt;<span class="tg">QueryClientProvider</span> client={queryClient}&gt;
+  &lt;<span class="tg">App</span> /&gt;
+&lt;/<span class="tg">QueryClientProvider</span>&gt;</code></pre>
+  </div>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 09</span><span class="etitle">Understand the why</span></div>
+    <ul>
+      <li><span class="chk"></span><span>List 3 pieces of client state and 3 of server state in any app you know.</span></li>
+      <li><span class="chk"></span><span>Install the library and wrap a React app in <code>QueryClientProvider</code>.</span></li>
+      <li><span class="chk"></span><span>Write down (in words) why two components fetching the same data is wasteful without caching.</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ back to top</a>
+</section>
+
+<!-- ============ SECTION 10 ============ -->
+<section id="s10">
+  <div class="tag">TanStack Query · 10</div>
+  <h2><span class="emoji">📥</span>useQuery — fetching data</h2>
+  <p class="intro"><code>useQuery</code> is the hook you use to <strong>read</strong> data. You give it a key and a fetch function; it gives you back the data plus every state you need.</p>
+
+  <h3>The basic shape</h3>
+  <div class="code">
+    <div class="head"><span class="lang">React</span><button class="copy">copy</button></div>
+    <pre><code><span class="kw">import</span> { useQuery } <span class="kw">from</span> <span class="str">'@tanstack/react-query'</span>
+
+<span class="kw">function</span> <span class="fn">UserList</span>() {
+  <span class="kw">const</span> { <span class="var">data</span>, <span class="var">isLoading</span>, <span class="var">isError</span>, <span class="var">error</span>, <span class="var">refetch</span> } <span class="op">=</span> <span class="fn">useQuery</span>({
+
+    <span class="pr">queryKey</span>: [<span class="str">'users'</span>],          <span class="cmt">// 🔑 the cache key (covered in §11)</span>
+
+    <span class="pr">queryFn</span>: () <span class="op">=></span>                 <span class="cmt">// 📡 a function that returns a Promise of the data</span>
+      <span class="fn">fetch</span>(<span class="str">'/api/users'</span>).<span class="fn">then</span>(r <span class="op">=></span> r.<span class="fn">json</span>())
+
+  })
+
+  <span class="kw">if</span> (<span class="var">isLoading</span>) <span class="kw">return</span> &lt;<span class="tg">p</span>&gt;Loading…&lt;/<span class="tg">p</span>&gt;
+  <span class="kw">if</span> (<span class="var">isError</span>)   <span class="kw">return</span> &lt;<span class="tg">p</span>&gt;Error: {error.message}&lt;/<span class="tg">p</span>&gt;
+
+  <span class="kw">return</span> (
+    &lt;<span class="tg">ul</span>&gt;
+      {data.<span class="fn">map</span>(u <span class="op">=></span> &lt;<span class="tg">li</span> key={u.id}&gt;{u.name}&lt;/<span class="tg">li</span>&gt;)}
+    &lt;/<span class="tg">ul</span>&gt;
+  )
+}</code></pre>
+  </div>
+
+  <p>That's it. No <code>useState</code>, no <code>useEffect</code>, no manual loading flags. Compare this to the painful version in Section 09 — same result, a fraction of the code, plus caching and refetching for free.</p>
+
+  <h3>What useQuery returns — the useful properties</h3>
+  <table>
+    <tr><th>Property</th><th>What it is</th></tr>
+    <tr><td><code>data</code></td><td>The fetched data (<code>undefined</code> until it arrives)</td></tr>
+    <tr><td><code>isLoading</code></td><td><code>true</code> on the very first load (no cached data yet)</td></tr>
+    <tr><td><code>isFetching</code></td><td><code>true</code> any time a request is in flight (incl. background refetch)</td></tr>
+    <tr><td><code>isError</code></td><td><code>true</code> if the query failed</td></tr>
+    <tr><td><code>error</code></td><td>The error object</td></tr>
+    <tr><td><code>refetch()</code></td><td>Call it to manually re-run the query</td></tr>
+  </table>
+
+  <div class="note info"><span class="ico">💡</span><div class="body"><strong><code>isLoading</code> vs <code>isFetching</code>:</strong> <code>isLoading</code> is only true the first time (when there's nothing cached to show). <code>isFetching</code> is true whenever a fetch is happening — including silent background refreshes while showing cached data. Use <code>isLoading</code> for the big spinner, <code>isFetching</code> for a subtle "updating…" indicator.</div></div>
+
+  <h3>Dynamic queries & the <code>enabled</code> option</h3>
+  <div class="code">
+    <div class="head"><span class="lang">React — fetch one user by id, only when id exists</span><button class="copy">copy</button></div>
+    <pre><code><span class="kw">function</span> <span class="fn">UserDetail</span>({ userId }) {
+  <span class="kw">const</span> { <span class="var">data</span>: user, <span class="var">isLoading</span> } <span class="op">=</span> <span class="fn">useQuery</span>({
+    <span class="pr">queryKey</span>: [<span class="str">'users'</span>, userId],   <span class="cmt">// key includes the id → its own cache entry</span>
+    <span class="pr">queryFn</span>: () <span class="op">=></span> <span class="fn">fetch</span>(<span class="str">`/api/users/</span><span class="op">${</span>userId<span class="op">}</span><span class="str">`</span>).<span class="fn">then</span>(r <span class="op">=></span> r.<span class="fn">json</span>()),
+    <span class="pr">enabled</span>: <span class="op">!!</span>userId          <span class="cmt">// don't run the query until userId is truthy</span>
+  })
+  <span class="cmt">// 'enabled: false' is how you wait for something (login, a param, etc.)</span>
+}</code></pre>
+  </div>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 10</span><span class="etitle">useQuery hands-on</span></div>
+    <ul>
+      <li><span class="chk"></span><span>Build a Posts component with <code>useQuery</code> listing posts from jsonplaceholder.</span></li>
+      <li><span class="chk"></span><span>Render loading and error states using <code>isLoading</code> / <code>isError</code>.</span></li>
+      <li><span class="chk"></span><span>Add a "Refresh" button that calls <code>refetch()</code>.</span></li>
+      <li><span class="chk"></span><span>Build a PostDetail that fetches by id and uses <code>enabled</code>.</span></li>
+      <li><span class="chk"></span><span>Switch tabs away and back — watch the background refetch in the Network tab.</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ back to top</a>
+</section>
+
+<!-- ============ SECTION 11 ============ -->
+<section id="s11">
+  <div class="tag">TanStack Query · 11</div>
+  <h2><span class="emoji">🔑</span>Query keys, caching & staleTime</h2>
+  <p class="intro">The cache is the heart of TanStack Query, and the <strong>query key</strong> is how it organizes that cache. Understanding keys and "stale vs fresh" makes everything else click.</p>
+
+  <h3>Query keys are cache addresses</h3>
+  <p>A query key is an <strong>array</strong> that uniquely identifies a piece of data in the cache. Same key = same cache entry (shared, deduplicated). Different key = different entry.</p>
+  <div class="code">
+    <div class="head"><span class="lang">JavaScript — how keys map to cache entries</span><button class="copy">copy</button></div>
+    <pre><code><span class="pr">queryKey</span>: [<span class="str">'users'</span>]                 <span class="cmt">// the whole users list</span>
+<span class="pr">queryKey</span>: [<span class="str">'users'</span>, <span class="num">1</span>]              <span class="cmt">// user #1 — a separate entry</span>
+<span class="pr">queryKey</span>: [<span class="str">'users'</span>, <span class="num">2</span>]              <span class="cmt">// user #2 — another entry</span>
+<span class="pr">queryKey</span>: [<span class="str">'posts'</span>, { <span class="pr">page</span>: <span class="num">2</span> }]    <span class="cmt">// posts page 2 — params go in the key</span>
+<span class="pr">queryKey</span>: [<span class="str">'posts'</span>, { <span class="pr">page</span>: <span class="num">3</span> }]    <span class="cmt">// posts page 3 — cached independently</span>
+
+<span class="cmt">// Because page 2 and page 3 have different keys, switching</span>
+<span class="cmt">// back to page 2 shows the cached result INSTANTLY — no refetch.</span></code></pre>
+  </div>
+
+  <div class="note pro"><span class="ico">🧠</span><div class="body"><strong>Rule:</strong> anything that changes <em>which data</em> you get (an id, a page number, a search term, a filter) must go into the query key. If it's in the key, TanStack caches each variation separately and reuses them.</div></div>
+
+  <h3>Fresh vs stale — the lifecycle of cached data</h3>
+  <p>When data is fetched, it's <strong>fresh</strong>. After <code>staleTime</code> passes, it becomes <strong>stale</strong>. Both states still show the cached data — the difference is whether a background refetch is allowed.</p>
+  <ul>
+    <li><strong>Fresh</strong> (within <code>staleTime</code>): TanStack will <em>not</em> refetch. Mounting the component again just reuses the cache. Zero network traffic.</li>
+    <li><strong>Stale</strong> (after <code>staleTime</code>): the cached data is still shown immediately, but TanStack will refetch in the background on triggers like remounting or refocusing the window — then silently swap in fresh data.</li>
+  </ul>
+  <div class="code">
+    <div class="head"><span class="lang">JavaScript — controlling freshness</span></div>
+    <pre><code><span class="fn">useQuery</span>({
+  <span class="pr">queryKey</span>: [<span class="str">'users'</span>],
+  <span class="pr">queryFn</span>: fetchUsers,
+  <span class="pr">staleTime</span>: <span class="num">5</span> <span class="op">*</span> <span class="num">60</span> <span class="op">*</span> <span class="num">1000</span>   <span class="cmt">// fresh for 5 min → fewer refetches</span>
+})
+
+<span class="cmt">// staleTime: 0      → always refetch on remount/focus (very up-to-date)</span>
+<span class="cmt">// staleTime: Infinity → never auto-refetch (data that never changes)</span></code></pre>
+  </div>
+
+  <div class="note info"><span class="ico">⏱️</span><div class="body"><strong><code>staleTime</code> vs <code>gcTime</code>:</strong> <code>staleTime</code> = how long data is considered fresh (no refetch). <code>gcTime</code> (garbage-collection time, default 5 min) = how long unused cached data is kept in memory before being thrown away. They answer different questions: "should I refetch?" vs "should I keep this in memory?".</div></div>
+
+  <h3>Invalidating — telling the cache "this data is outdated now"</h3>
+  <p>After you create or delete something, the cached list is wrong. <code>invalidateQueries</code> marks matching entries stale and triggers a refetch.</p>
+  <div class="code">
+    <div class="head"><span class="lang">JavaScript</span><button class="copy">copy</button></div>
+    <pre><code><span class="kw">const</span> <span class="var">queryClient</span> <span class="op">=</span> <span class="fn">useQueryClient</span>()
+
+<span class="cmt">// Invalidate everything starting with 'users' (the list AND each user):</span>
+queryClient.<span class="fn">invalidateQueries</span>({ <span class="pr">queryKey</span>: [<span class="str">'users'</span>] })
+
+<span class="cmt">// Invalidate ONLY user #1:</span>
+queryClient.<span class="fn">invalidateQueries</span>({ <span class="pr">queryKey</span>: [<span class="str">'users'</span>, <span class="num">1</span>] })</code></pre>
+  </div>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 11</span><span class="etitle">Play with the cache</span></div>
+    <ul>
+      <li><span class="chk"></span><span>Make two pages of posts with keys <code>['posts',{page:1}]</code> and <code>['posts',{page:2}]</code>. Switch between them and watch caching in the Network tab.</span></li>
+      <li><span class="chk"></span><span>Set <code>staleTime: 0</code> vs <code>staleTime: Infinity</code> and observe refetch behavior on tab refocus.</span></li>
+      <li><span class="chk"></span><span>Render the same query in two components and confirm only one request fires.</span></li>
+      <li><span class="chk"></span><span>Call <code>invalidateQueries(['posts'])</code> from a button and watch the refetch.</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ back to top</a>
+</section>
+
+<!-- ============ SECTION 12 ============ -->
+<section id="s12">
+  <div class="tag">TanStack Query · 12</div>
+  <h2><span class="emoji">✏️</span>useMutation — creating & updating</h2>
+  <p class="intro"><code>useQuery</code> is for <em>reading</em>. <code>useMutation</code> is for <em>writing</em> — POST, PUT, PATCH, DELETE. Anything that changes server data.</p>
+
+  <h3>Why a separate hook?</h3>
+  <p>Reads happen automatically when a component mounts. Writes happen <strong>on an action</strong> — a button click, a form submit. You don't want them to fire on render. <code>useMutation</code> gives you a <code>mutate()</code> function you call when you're ready, plus its own loading/error states.</p>
+
+  <h3>Basic mutation</h3>
+  <div class="code">
+    <div class="head"><span class="lang">React</span><button class="copy">copy</button></div>
+    <pre><code><span class="kw">import</span> { useMutation, useQueryClient } <span class="kw">from</span> <span class="str">'@tanstack/react-query'</span>
+
+<span class="kw">function</span> <span class="fn">CreatePost</span>() {
+  <span class="kw">const</span> <span class="var">queryClient</span> <span class="op">=</span> <span class="fn">useQueryClient</span>()
+
+  <span class="kw">const</span> <span class="var">mutation</span> <span class="op">=</span> <span class="fn">useMutation</span>({
+
+    <span class="pr">mutationFn</span>: (newPost) <span class="op">=></span>           <span class="cmt">// the write function; gets the data you pass to mutate()</span>
+      <span class="fn">fetch</span>(<span class="str">'/api/posts'</span>, {
+        <span class="pr">method</span>: <span class="str">'POST'</span>,
+        <span class="pr">headers</span>: { <span class="str">'Content-Type'</span>: <span class="str">'application/json'</span> },
+        <span class="pr">body</span>: <span class="obj">JSON</span>.<span class="fn">stringify</span>(newPost)
+      }).<span class="fn">then</span>(r <span class="op">=></span> r.<span class="fn">json</span>()),
+
+    <span class="pr">onSuccess</span>: () <span class="op">=></span> {                  <span class="cmt">// runs after the write succeeds</span>
+      <span class="cmt">// the posts list is now outdated → refetch it</span>
+      queryClient.<span class="fn">invalidateQueries</span>({ <span class="pr">queryKey</span>: [<span class="str">'posts'</span>] })
+    },
+    <span class="pr">onError</span>: (err) <span class="op">=></span> <span class="fn">alert</span>(err.<span class="pr">message</span>)
+  })
+
+  <span class="kw">return</span> (
+    &lt;<span class="tg">button</span>
+      onClick={() <span class="op">=></span> mutation.<span class="fn">mutate</span>({ <span class="pr">title</span>: <span class="str">'Hi'</span>, <span class="pr">body</span>: <span class="str">'…'</span>, <span class="pr">userId</span>: <span class="num">1</span> })}
+      disabled={mutation.<span class="pr">isPending</span>}
+    &gt;
+      {mutation.<span class="pr">isPending</span> ? <span class="str">'Saving…'</span> : <span class="str">'Create post'</span>}
+    &lt;/<span class="tg">button</span>&gt;
+  )
+}</code></pre>
+  </div>
+
+  <h3>What useMutation gives you</h3>
+  <table>
+    <tr><th>Property</th><th>Use</th></tr>
+    <tr><td><code>mutate(data)</code></td><td>Call this to trigger the write, passing your data</td></tr>
+    <tr><td><code>mutateAsync(data)</code></td><td>Same but returns a Promise you can <code>await</code></td></tr>
+    <tr><td><code>isPending</code></td><td><code>true</code> while the write is in progress (disable the button)</td></tr>
+    <tr><td><code>isSuccess</code> / <code>isError</code></td><td>Result flags</td></tr>
+    <tr><td><code>onSuccess</code> / <code>onError</code> / <code>onSettled</code></td><td>Callbacks to run after — usually to invalidate queries</td></tr>
+  </table>
+
+  <h3>The core pattern: mutate → invalidate → auto-refetch</h3>
+  <div class="code">
+    <div class="head"><span class="lang">The mental model</span></div>
+    <pre><code>User clicks "Create"
+   → mutation.mutate(data)
+      → POST sent to server
+         → onSuccess fires
+            → invalidateQueries(['posts'])
+               → the useQuery(['posts']) somewhere else refetches
+                  → that component's UI updates automatically ✨</code></pre>
+  </div>
+
+  <div class="note pro"><span class="ico">🚀</span><div class="body"><strong>Optimistic updates (advanced):</strong> instead of waiting for the server, you can update the cache <em>immediately</em> with <code>queryClient.setQueryData</code>, making the UI feel instant — then roll back in <code>onError</code> if the server rejects. Great for likes, toggles, deletes.</div></div>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 12</span><span class="etitle">Mutations</span></div>
+    <ul>
+      <li><span class="chk"></span><span>Build a CreatePost form using <code>useMutation</code>.</span></li>
+      <li><span class="chk"></span><span>Disable the submit button while <code>isPending</code>.</span></li>
+      <li><span class="chk"></span><span>Invalidate <code>['posts']</code> in <code>onSuccess</code> and watch the list refresh.</span></li>
+      <li><span class="chk"></span><span>Build a delete button as a mutation, invalidating on success.</span></li>
+      <li><span class="chk"></span><span>(Stretch) Implement an optimistic delete with rollback in <code>onError</code>.</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ back to top</a>
+</section>
+
+<!-- ============ SECTION 13 ============ -->
+<section id="s13">
+  <div class="tag">TanStack Query · 13</div>
+  <h2><span class="emoji">🏗️</span>Axios + TanStack Query together</h2>
+  <p class="intro">This is the production setup most React teams use. The two tools do different jobs and combine perfectly: Axios is the HTTP layer, TanStack Query is the server-state layer.</p>
+
+  <h3>Who does what</h3>
+  <table>
+    <tr><th>Layer</th><th>Tool</th><th>Responsibility</th></tr>
+    <tr><td>HTTP</td><td>Axios</td><td><em>How</em> to talk to the server: base URL, auth interceptor, error shape</td></tr>
+    <tr><td>Endpoints</td><td>Service files</td><td><em>What</em> endpoints exist: getAll, getById, create…</td></tr>
+    <tr><td>Server state</td><td>TanStack Query hooks</td><td><em>When</em> & how often to fetch, caching, invalidation</td></tr>
+    <tr><td>UI</td><td>Components</td><td>Just consume hooks — no fetch code at all</td></tr>
+  </table>
+
+  <h3>Recommended folder structure</h3>
+  <div class="code">
+    <div class="head"><span class="lang">Project layout</span></div>
+    <pre><code>src/
+├── lib/
+│   └── api.js            <span class="cmt">← Axios instance + interceptors (§7-8)</span>
+├── services/
+│   └── postService.js    <span class="cmt">← functions that call api.get/post/…</span>
+├── hooks/
+│   └── usePosts.js        <span class="cmt">← useQuery / useMutation wrappers</span>
+└── components/
+    └── PostList.jsx       <span class="cmt">← uses the hooks, stays clean</span></code></pre>
+  </div>
+
+  <h4>1 · The Axios service layer</h4>
+  <div class="code">
+    <div class="head"><span class="lang">services/postService.js</span><button class="copy">copy</button></div>
+    <pre><code><span class="kw">import</span> api <span class="kw">from</span> <span class="str">'../lib/api'</span>   <span class="cmt">// your configured axios instance</span>
+
+<span class="kw">export const</span> postService <span class="op">=</span> {
+  <span class="fn">getAll</span>:  ()        <span class="op">=></span> api.<span class="fn">get</span>(<span class="str">'/posts'</span>).<span class="fn">then</span>(r <span class="op">=></span> r.<span class="pr">data</span>),
+  <span class="fn">getById</span>: (id)      <span class="op">=></span> api.<span class="fn">get</span>(<span class="str">`/posts/</span><span class="op">${</span>id<span class="op">}</span><span class="str">`</span>).<span class="fn">then</span>(r <span class="op">=></span> r.<span class="pr">data</span>),
+  <span class="fn">create</span>:  (data)    <span class="op">=></span> api.<span class="fn">post</span>(<span class="str">'/posts'</span>, data).<span class="fn">then</span>(r <span class="op">=></span> r.<span class="pr">data</span>),
+  <span class="fn">update</span>:  (id, data)<span class="op">=></span> api.<span class="fn">patch</span>(<span class="str">`/posts/</span><span class="op">${</span>id<span class="op">}</span><span class="str">`</span>, data).<span class="fn">then</span>(r <span class="op">=></span> r.<span class="pr">data</span>),
+  <span class="fn">remove</span>:  (id)      <span class="op">=></span> api.<span class="fn">delete</span>(<span class="str">`/posts/</span><span class="op">${</span>id<span class="op">}</span><span class="str">`</span>)
+}</code></pre>
+  </div>
+
+  <h4>2 · The TanStack Query hooks</h4>
+  <div class="code">
+    <div class="head"><span class="lang">hooks/usePosts.js</span><button class="copy">copy</button></div>
+    <pre><code><span class="kw">import</span> { useQuery, useMutation, useQueryClient } <span class="kw">from</span> <span class="str">'@tanstack/react-query'</span>
+<span class="kw">import</span> { postService } <span class="kw">from</span> <span class="str">'../services/postService'</span>
+
+<span class="kw">export function</span> <span class="fn">usePosts</span>() {
+  <span class="kw">return</span> <span class="fn">useQuery</span>({ <span class="pr">queryKey</span>: [<span class="str">'posts'</span>], <span class="pr">queryFn</span>: postService.<span class="fn">getAll</span> })
+}
+
+<span class="kw">export function</span> <span class="fn">usePost</span>(id) {
+  <span class="kw">return</span> <span class="fn">useQuery</span>({
+    <span class="pr">queryKey</span>: [<span class="str">'posts'</span>, id],
+    <span class="pr">queryFn</span>: () <span class="op">=></span> postService.<span class="fn">getById</span>(id),
+    <span class="pr">enabled</span>: <span class="op">!!</span>id
+  })
+}
+
+<span class="kw">export function</span> <span class="fn">useCreatePost</span>() {
+  <span class="kw">const</span> <span class="var">qc</span> <span class="op">=</span> <span class="fn">useQueryClient</span>()
+  <span class="kw">return</span> <span class="fn">useMutation</span>({
+    <span class="pr">mutationFn</span>: postService.<span class="fn">create</span>,
+    <span class="pr">onSuccess</span>: () <span class="op">=></span> qc.<span class="fn">invalidateQueries</span>({ <span class="pr">queryKey</span>: [<span class="str">'posts'</span>] })
+  })
+}</code></pre>
+  </div>
+
+  <h4>3 · The component — beautifully clean</h4>
+  <div class="code">
+    <div class="head"><span class="lang">components/PostList.jsx</span><button class="copy">copy</button></div>
+    <pre><code><span class="kw">import</span> { usePosts, useCreatePost } <span class="kw">from</span> <span class="str">'../hooks/usePosts'</span>
+
+<span class="kw">function</span> <span class="fn">PostList</span>() {
+  <span class="kw">const</span> { <span class="var">data</span>: posts, <span class="var">isLoading</span> } <span class="op">=</span> <span class="fn">usePosts</span>()
+  <span class="kw">const</span> <span class="var">createPost</span> <span class="op">=</span> <span class="fn">useCreatePost</span>()
+
+  <span class="kw">if</span> (<span class="var">isLoading</span>) <span class="kw">return</span> &lt;<span class="tg">Spinner</span> /&gt;
+
+  <span class="cmt">// No fetch, no axios, no useState, no useEffect. Just data + actions.</span>
+  <span class="kw">return</span> (
+    &lt;<span class="tg">div</span>&gt;
+      &lt;<span class="tg">button</span> onClick={() <span class="op">=></span> createPost.<span class="fn">mutate</span>({ <span class="pr">title</span>: <span class="str">'New'</span> })}&gt;Add&lt;/<span class="tg">button</span>&gt;
+      {posts.<span class="fn">map</span>(p <span class="op">=></span> &lt;<span class="tg">p</span> key={p.id}&gt;{p.title}&lt;/<span class="tg">p</span>&gt;)}
+    &lt;/<span class="tg">div</span>&gt;
+  )
+}</code></pre>
+  </div>
+
+  <div class="note ok"><span class="ico">✅</span><div class="body"><strong>Why this layering is worth it:</strong> if your API changes, you edit one service file. If your auth changes, you edit one interceptor. If caching rules change, you edit the hooks. Components never break because they only ever depend on hooks. Each layer has exactly one job.</div></div>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 13</span><span class="etitle">Build the full stack</span></div>
+    <ul>
+      <li><span class="chk"></span><span>Create <code>lib/api.js</code> (instance + interceptor), <code>services/postService.js</code>, <code>hooks/usePosts.js</code>.</span></li>
+      <li><span class="chk"></span><span>Build PostList using only <code>usePosts()</code> — no fetch in the component.</span></li>
+      <li><span class="chk"></span><span>Add create + delete mutations that invalidate <code>['posts']</code>.</span></li>
+      <li><span class="chk"></span><span>Build PostDetail with <code>usePost(id)</code>.</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ back to top</a>
+</section>
+
+<!-- ============ SECTION 14 ============ -->
+<section id="s14">
+  <div class="tag">Advanced · 14</div>
+  <h2><span class="emoji">🔷</span>GraphQL</h2>
+  <p class="intro">GraphQL is a different <em>style</em> of API. With REST you hit many endpoints and the server decides the shape of each. With GraphQL you hit one endpoint and <strong>you describe exactly the data you want</strong>.</p>
+
+  <h3>The core idea</h3>
+  <p>In REST, fetching a user and their posts might need two requests, and <code>/users/1</code> returns <em>all</em> the user's fields whether you need them or not (over-fetching). In GraphQL you send one query that says precisely which fields and which related data you want — and you get exactly that, no more, no less.</p>
+
+  <div class="analogy">
+    <div class="label">Buffet vs custom order</div>
+    <p>REST is a set menu — each endpoint gives you a fixed plate. GraphQL is telling the chef "I want the salmon, no sauce, with the side of rice, and also bring my friend's soup on the same trip." One request, exactly your shape.</p>
+  </div>
+
+  <h3>A GraphQL query is just a string in a POST body</h3>
+  <p>Every GraphQL request — query or mutation — is a <code>POST</code> to a single URL (usually <code>/graphql</code>), with the query as text in the body. Strip away the libraries and it's plain fetch:</p>
+  <div class="code">
+    <div class="head"><span class="lang">JavaScript — GraphQL with raw fetch</span><button class="copy">copy</button></div>
+    <pre><code><span class="kw">async function</span> <span class="fn">graphql</span>(query, variables <span class="op">=</span> {}) {
+  <span class="kw">const</span> <span class="var">res</span> <span class="op">=</span> <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">'https://api.site.com/graphql'</span>, {
+    <span class="pr">method</span>: <span class="str">'POST'</span>,                              <span class="cmt">// always POST</span>
+    <span class="pr">headers</span>: { <span class="str">'Content-Type'</span>: <span class="str">'application/json'</span> },
+    <span class="pr">body</span>: <span class="obj">JSON</span>.<span class="fn">stringify</span>({ query, variables })    <span class="cmt">// query + its variables</span>
+  })
+  <span class="kw">const</span> { <span class="var">data</span>, <span class="var">errors</span> } <span class="op">=</span> <span class="kw">await</span> <span class="var">res</span>.<span class="fn">json</span>()
+  <span class="kw">if</span> (<span class="var">errors</span>) <span class="kw">throw new</span> <span class="fn">Error</span>(<span class="var">errors</span>[<span class="num">0</span>].<span class="pr">message</span>)
+  <span class="kw">return</span> <span class="var">data</span>
+}
+
+<span class="cmt">// A query: ask for ONLY the fields you list</span>
+<span class="kw">const</span> <span class="obj">GET_USER</span> <span class="op">=</span> <span class="str">`
+  query GetUser($id: ID!) {
+    user(id: $id) {
+      name
+      email
+      posts { title }       # nested data in the SAME request
+    }
+  }
+`</span>
+
+<span class="kw">const</span> { <span class="var">user</span> } <span class="op">=</span> <span class="kw">await</span> <span class="fn">graphql</span>(<span class="obj">GET_USER</span>, { <span class="pr">id</span>: <span class="str">'1'</span> })</code></pre>
+  </div>
+
+  <h3>Mutations (the GraphQL way to write data)</h3>
+  <div class="code">
+    <div class="head"><span class="lang">JavaScript</span><button class="copy">copy</button></div>
+    <pre><code><span class="kw">const</span> <span class="obj">CREATE_USER</span> <span class="op">=</span> <span class="str">`
+  mutation CreateUser($input: CreateUserInput!) {
+    createUser(input: $input) {
+      id
+      name              # choose what the server returns after creating
+    }
+  }
+`</span>
+
+<span class="kw">const</span> { <span class="var">createUser</span> } <span class="op">=</span> <span class="kw">await</span> <span class="fn">graphql</span>(<span class="obj">CREATE_USER</span>, {
+  <span class="pr">input</span>: { <span class="pr">name</span>: <span class="str">'Alice'</span>, <span class="pr">email</span>: <span class="str">'a@test.com'</span> }
+})</code></pre>
+  </div>
+
+  <h3>GraphQL with TanStack Query</h3>
+  <p>TanStack Query doesn't care how you fetch — it just needs a function that returns a Promise. Your <code>graphql()</code> helper fits perfectly as a <code>queryFn</code>:</p>
+  <div class="code">
+    <div class="head"><span class="lang">React</span><button class="copy">copy</button></div>
+    <pre><code><span class="kw">function</span> <span class="fn">useUser</span>(id) {
+  <span class="kw">return</span> <span class="fn">useQuery</span>({
+    <span class="pr">queryKey</span>: [<span class="str">'user'</span>, id],
+    <span class="pr">queryFn</span>: () <span class="op">=></span> <span class="fn">graphql</span>(<span class="obj">GET_USER</span>, { id }).<span class="fn">then</span>(d <span class="op">=></span> d.<span class="pr">user</span>)
+  })
+}</code></pre>
+  </div>
+
+  <div class="note info"><span class="ico">💡</span><div class="body"><strong>Dedicated GraphQL clients:</strong> <code>Apollo Client</code> and <code>urql</code> add GraphQL-specific caching (by object id), automatic query batching, and devtools. But for many apps, fetch (or Axios) + TanStack Query is plenty. Learn the raw version first — the libraries make more sense once you understand what they're automating.</div></div>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">EX 14</span><span class="etitle">GraphQL basics</span></div>
+    <div class="edesc">Try the public Countries GraphQL API: <code>https://countries.trevorblades.com</code> (no auth needed).</div>
+    <ul>
+      <li><span class="chk"></span><span>Write a <code>graphql()</code> helper and query for a country by code (name, capital, currency).</span></li>
+      <li><span class="chk"></span><span>Request only 2 fields, then add a third — see how you control the shape.</span></li>
+      <li><span class="chk"></span><span>Use variables to make the country code dynamic.</span></li>
+      <li><span class="chk"></span><span>Wrap it in a <code>useQuery</code> hook.</span></li>
+    </ul>
+  </div>
+  <a class="up" href="#top">↑ back to top</a>
+</section>
+
+<!-- ============ SECTION 15 ============ -->
+<section id="s15">
+  <div class="tag">Advanced · 15</div>
+  <h2><span class="emoji">⚖️</span>Full comparison & when to use what</h2>
+  <p class="intro">You now know every tool. Here's how they relate and how to choose — including the crucial point that several of them aren't competitors at all, but layers that stack.</p>
+
+  <h3>The big mental model</h3>
+  <div class="code">
+    <div class="head"><span class="lang">How the pieces stack</span></div>
+    <pre><code>┌─────────────────────────────────────────────┐
+│  TanStack Query   → server-state management   │  caching, refetch, dedup
+│  (uses ↓ to fetch)                            │
+├─────────────────────────────────────────────┤
+│  Axios  /  Fetch   → the HTTP request itself  │  send/receive over the wire
+├─────────────────────────────────────────────┤
+│  REST  /  GraphQL  → the API's STYLE          │  how endpoints are shaped
+└─────────────────────────────────────────────┘
+They are LAYERS, not rivals. e.g. TanStack Query + Axios + REST is a
+totally normal, common combo. So is TanStack Query + fetch + GraphQL.</code></pre>
+  </div>
+
+  <h3>Fetch vs Axios</h3>
+  <table>
+    <tr><th>Feature</th><th>Fetch</th><th>Axios</th></tr>
+    <tr><td>Built into browser</td><td class="y">Yes</td><td class="nn">Install needed</td></tr>
+    <tr><td>Auto JSON stringify/parse</td><td class="nn">Manual</td><td class="y">Automatic</td></tr>
+    <tr><td>Throws on 4xx/5xx</td><td class="nn">No (check .ok)</td><td class="y">Yes</td></tr>
+    <tr><td>Interceptors</td><td class="nn">Write your own</td><td class="y">Built-in</td></tr>
+    <tr><td>Timeout</td><td class="nn">Manual</td><td class="y"><code>timeout</code> option</td></tr>
+    <tr><td>Upload progress</td><td class="mid">Hard</td><td class="y">Easy</td></tr>
+    <tr><td>Bundle size</td><td class="y">0 KB</td><td class="mid">~15 KB</td></tr>
+  </table>
+
+  <h3>Manual fetching vs TanStack Query</h3>
+  <table>
+    <tr><th>Feature</th><th>useState + useEffect</th><th>TanStack Query</th></tr>
+    <tr><td>Caching</td><td class="nn">None</td><td class="y">Automatic</td></tr>
+    <tr><td>Dedup (shared requests)</td><td class="nn">None</td><td class="y">Automatic</td></tr>
+    <tr><td>Background refresh</td><td class="nn">None</td><td class="y">On focus/remount</td></tr>
+    <tr><td>Loading/error states</td><td class="nn">Boilerplate everywhere</td><td class="y">Built-in</td></tr>
+    <tr><td>Pagination / infinite scroll</td><td class="nn">Manual</td><td class="y">Dedicated helpers</td></tr>
+    <tr><td>Learning curve</td><td class="y">Low</td><td class="mid">Medium</td></tr>
+  </table>
+
+  <h3>REST vs GraphQL</h3>
+  <table>
+    <tr><th>Feature</th><th>REST</th><th>GraphQL</th></tr>
+    <tr><td>Endpoints</td><td>Many</td><td>One</td></tr>
+    <tr><td>Who picks the data shape</td><td>Server</td><td class="y">Client</td></tr>
+    <tr><td>Over-fetching</td><td class="nn">Common</td><td class="y">Avoided</td></tr>
+    <tr><td>Multiple resources per request</td><td class="nn">Usually many calls</td><td class="y">One query</td></tr>
+    <tr><td>Learning curve</td><td class="y">Easy</td><td class="mid">Steeper</td></tr>
+    <tr><td>Best for</td><td>Simple CRUD</td><td>Complex, nested data</td></tr>
+  </table>
+
+  <h3>Decision guide</h3>
+  <div class="grid">
+    <div class="card"><h5 style="color:var(--acc)">Use Fetch when…</h5><ul><li>Small project / few requests</li><li>Bundle size is critical</li><li>You don't need interceptors</li></ul></div>
+    <div class="card"><h5 style="color:var(--acc3)">Use Axios when…</h5><ul><li>You want interceptors & instances</li><li>File uploads with progress</li><li>You like less boilerplate</li></ul></div>
+    <div class="card"><h5 style="color:var(--acc2)">Add TanStack Query when…</h5><ul><li>It's a React/Vue app</li><li>Many components share data</li><li>You want caching & freshness</li></ul></div>
+    <div class="card"><h5 style="color:var(--acc5)">Choose GraphQL when…</h5><ul><li>Deeply nested/related data</li><li>Many client types (web+mobile)</li><li>You want to avoid over-fetching</li></ul></div>
+  </div>
+
+  <div class="note ok"><span class="ico">🎓</span><div class="body"><strong>The default stack for most modern React apps:</strong> Axios (instance + interceptors) for HTTP → a service layer for endpoints → TanStack Query hooks for caching/state → clean components that only consume hooks. Reach for GraphQL only when your data's shape genuinely calls for it.</div></div>
+
+  <div class="ex">
+    <div class="eh"><span class="enum">FINAL</span><span class="etitle">Capstone project</span></div>
+    <div class="edesc">Build a small blog manager that uses the entire course end-to-end.</div>
+    <ul>
+      <li><span class="chk"></span><span>Axios instance with baseURL + auth interceptor + 401 handling.</span></li>
+      <li><span class="chk"></span><span>postService with getAll / getById / create / update / remove.</span></li>
+      <li><span class="chk"></span><span>Hooks: usePosts, usePost, useCreatePost, useUpdatePost, useDeletePost.</span></li>
+      <li><span class="chk"></span><span>Components: PostList, PostDetail, CreatePostForm — zero fetch code inside them.</span></li>
+      <li><span class="chk"></span><span>Optimistic delete with rollback on error.</span></li>
+      <li><span class="chk"></span><span>Pagination with the page number in the query key.</span></li>
+      <li><span class="chk"></span><span>(Stretch) Swap the REST service for a GraphQL one without touching components.</span></li>
+    </ul>
+  </div>
+
+  <div class="divider"></div>
+  <p style="text-align:center; color:var(--txt2); font-size:14px; padding-bottom:20px;">🎉 That's the whole course — from a single <code>fetch()</code> to a layered production data stack. Tick every box and you've genuinely learned it.</p>
+  <a class="up" href="#top">↑ back to top</a>
+</section>
+
+  </main>
+</div>
+
+<script>
+// progress + active nav
+const sections = [...document.querySelectorAll('section')];
+const links = [...document.querySelectorAll('.nav-link')];
+const pbar = document.getElementById('pbar');
+const ptxt = document.getElementById('ptxt');
+
+function updateActive() {
+  let idx = 0;
+  const mid = window.scrollY + window.innerHeight / 3;
+  sections.forEach((s, i) => { if (s.offsetTop <= mid) idx = i; });
+  links.forEach((l, i) => l.classList.toggle('active', i === idx));
+  ptxt.textContent = `Section ${idx + 1} / ${sections.length}`;
+  pbar.style.width = ((idx + 1) / sections.length * 100) + '%';
+}
+window.addEventListener('scroll', updateActive);
+updateActive();
+
+// copy buttons
+document.querySelectorAll('.copy').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const code = btn.closest('.code').querySelector('code').innerText;
+    navigator.clipboard.writeText(code).then(() => {
+      const t = btn.textContent; btn.textContent = 'copied!';
+      setTimeout(() => btn.textContent = t, 1400);
+    });
+  });
+});
+
+// task checkboxes + counter (persisted in-memory only)
+const ptasks = document.getElementById('ptasks');
+const checks = [...document.querySelectorAll('.chk')];
+function refreshTasks() {
+  const done = checks.filter(c => c.classList.contains('done')).length;
+  ptasks.textContent = `${done} / ${checks.length} tasks`;
+}
+checks.forEach(c => {
+  c.addEventListener('click', () => {
+    c.classList.toggle('done');
+    c.textContent = c.classList.contains('done') ? '✓' : '';
+    c.closest('li').classList.toggle('done', c.classList.contains('done'));
+    refreshTasks();
+  });
+});
+refreshTasks();
+</script>
+</body>
+</html>
