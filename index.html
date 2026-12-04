@@ -113,6 +113,7 @@ tr:hover td { background: rgba(255,255,255,.02); }
 .ex li:last-child { border-bottom: none; }
 .chk { width: 20px; height: 20px; border-radius: 5px; border: 1.5px solid var(--border); cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; transition: all .15s; margin-top: 1px; }
 .chk.done { background: var(--acc3); border-color: var(--acc3); color: #0b1120; }
+.chk:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 .ex li.done span:last-child { text-decoration: line-through; color: var(--txt2); }
 
 .divider { height: 1px; background: var(--border); margin: 40px 0; }
@@ -403,7 +404,7 @@ tr:hover td { background: rgba(255,255,255,.02); }
   </div>
 
   <h4>Why <code>JSON.stringify()</code>? This is crucial.</h4>
-  <p>HTTP bodies can only carry <strong>text</strong>, not JavaScript objects. Your <code>newPost</code> is a live JS object that only exists in your browser's memory. To ship it over the wire, you must <strong>convert it to a text string</strong> first. That's exactly what <code>JSON.stringify()</code> does:</p>
+  <p><code>fetch</code> can't send a JavaScript object as-is — a body must be a string, <code>FormData</code>, <code>Blob</code>, <code>URLSearchParams</code> and similar. Your <code>newPost</code> is a live JS object that only exists in your browser's memory. To ship it as JSON, you must <strong>convert it to a text string</strong> first. That's exactly what <code>JSON.stringify()</code> does:</p>
   <div class="code">
     <div class="head"><span class="lang">JavaScript — what stringify does</span></div>
     <pre><code><span class="kw">const</span> <span class="var">obj</span> <span class="op">=</span> { <span class="pr">title</span>: <span class="str">'Hi'</span>, <span class="pr">userId</span>: <span class="num">1</span> }   <span class="cmt">// a JS object (in memory)</span>
@@ -565,7 +566,8 @@ tr:hover td { background: rgba(255,255,255,.02); }
   <span class="kw">const</span> <span class="var">res</span> <span class="op">=</span> <span class="kw">await</span> <span class="fn">fetch</span>(url, {
     <span class="op">...</span>options,
     <span class="pr">headers</span>: {
-      <span class="str">'Content-Type'</span>: <span class="str">'application/json'</span>,
+      <span class="cmt">// JSON by default — but never for FormData (the browser sets the boundary, §03)</span>
+      <span class="op">...</span>(<span class="op">!</span>(options.<span class="pr">body</span> <span class="kw">instanceof</span> <span class="fn">FormData</span>) <span class="op">&&</span> { <span class="str">'Content-Type'</span>: <span class="str">'application/json'</span> }),
       <span class="op">...</span>(<span class="var">token</span> <span class="op">&&</span> { <span class="str">'Authorization'</span>: <span class="str">`Bearer </span><span class="op">${</span><span class="var">token</span><span class="op">}</span><span class="str">`</span> }),
       <span class="op">...</span>options.<span class="pr">headers</span>          <span class="cmt">// let callers add/override headers</span>
     }
@@ -590,6 +592,20 @@ tr:hover td { background: rgba(255,255,255,.02); }
 
   <div class="note ok"><span class="ico">✅</span><div class="body">Notice the <code>204</code> check. After a DELETE the server often returns "No Content" — calling <code>.json()</code> on an empty body throws. Always guard for it.</div></div>
 
+  <h3>Timeouts and cancelling</h3>
+  <p>fetch waits forever by default. Pass an <code>AbortSignal</code> to give up after a while, or to cancel a request the user no longer needs (they typed a new search, left the page):</p>
+  <div class="code">
+    <div class="head"><span class="lang">JavaScript</span><button class="copy">copy</button></div>
+    <pre><code><span class="cmt">// Give up after 5 seconds → rejects with a 'TimeoutError'</span>
+<span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">'/api/users'</span>, { <span class="pr">signal</span>: <span class="obj">AbortSignal</span>.<span class="fn">timeout</span>(<span class="num">5000</span>) })
+
+<span class="cmt">// Cancel by hand → rejects with an 'AbortError'</span>
+<span class="kw">const</span> <span class="var">controller</span> <span class="op">=</span> <span class="kw">new</span> <span class="fn">AbortController</span>()
+<span class="fn">fetch</span>(<span class="str">'/api/search?q=sh'</span>, { <span class="pr">signal</span>: <span class="var">controller</span>.<span class="pr">signal</span> })
+<span class="var">controller</span>.<span class="fn">abort</span>()   <span class="cmt">// e.g. when a newer search starts</span></code></pre>
+  </div>
+  <p>An aborted request rejects, so it lands in your <code>catch</code> — check <code>e.name === 'AbortError'</code> and ignore it instead of showing an error toast.</p>
+
   <div class="ex">
     <div class="eh"><span class="enum">EX 05</span><span class="etitle">Bulletproof your requests</span></div>
     <ul>
@@ -597,6 +613,7 @@ tr:hover td { background: rgba(255,255,255,.02); }
       <li><span class="chk"></span><span>Trigger a network error (turn off wifi) and confirm <code>catch</code> fires.</span></li>
       <li><span class="chk"></span><span>Trigger a 404 and confirm your wrapper throws a readable message.</span></li>
       <li><span class="chk"></span><span>DELETE something that returns 204 and confirm no parse error.</span></li>
+      <li><span class="chk"></span><span>Add <code>AbortSignal.timeout(1)</code> to a request and catch the timeout.</span></li>
     </ul>
   </div>
   <a class="up" href="#top">↑ back to top</a>
@@ -614,7 +631,7 @@ tr:hover td { background: rgba(255,255,255,.02); }
     <tr><td>You must call <code>JSON.stringify()</code> on the body</td><td class="y">Pass the object — Axios stringifies it</td></tr>
     <tr><td>You must call <code>response.json()</code></td><td class="y">Data is ready at <code>response.data</code></td></tr>
     <tr><td>4xx/5xx don't throw — you check <code>.ok</code></td><td class="y">Throws automatically, caught in <code>catch</code></td></tr>
-    <tr><td>No built-in timeout</td><td class="y"><code>timeout: 5000</code> option</td></tr>
+    <tr><td>Timeout needs a signal: <code>AbortSignal.timeout(5000)</code></td><td class="y"><code>timeout: 5000</code> option</td></tr>
     <tr><td>Repeating headers everywhere</td><td class="y">Instances + interceptors (next sections)</td></tr>
     <tr><td>Upload progress is painful</td><td class="y"><code>onUploadProgress</code> callback</td></tr>
   </table>
@@ -772,7 +789,8 @@ api.<span class="pr">interceptors</span>.<span class="pr">response</span>.<span 
   (response) <span class="op">=></span> response,                <span class="cmt">// success → unchanged</span>
 
   (error) <span class="op">=></span> {                          <span class="cmt">// error → inspect it</span>
-    <span class="kw">if</span> (error.<span class="pr">response</span>?.<span class="pr">status</span> <span class="op">===</span> <span class="num">401</span>) {
+    <span class="cmt">// skip the login call itself — a wrong password is also a 401</span>
+    <span class="kw">if</span> (error.<span class="pr">response</span>?.<span class="pr">status</span> <span class="op">===</span> <span class="num">401</span> <span class="op">&&</span> <span class="op">!</span>error.<span class="pr">config</span>.<span class="pr">url</span>.<span class="fn">includes</span>(<span class="str">'/auth/login'</span>)) {
       <span class="fn">localStorage</span>.<span class="fn">removeItem</span>(<span class="str">'token'</span>)   <span class="cmt">// token is dead, clear it</span>
       window.<span class="pr">location</span>.<span class="pr">href</span> <span class="op">=</span> <span class="str">'/login'</span>     <span class="cmt">// send user to login</span>
     }
@@ -782,6 +800,8 @@ api.<span class="pr">interceptors</span>.<span class="pr">response</span>.<span 
   </div>
 
   <div class="note pro"><span class="ico">🚀</span><div class="body"><strong>Other real uses for interceptors:</strong> adding a loading spinner on every request start and removing it on finish; logging all requests for debugging; automatically refreshing an expired token and retrying the failed request; adding a request ID header for tracing. They're the central place to apply logic to <em>all</em> traffic.</div></div>
+
+  <div class="note warn"><span class="ico">🔐</span><div class="body"><strong>About <code>localStorage</code> tokens:</strong> it's the simplest way to learn, but any script on your page (an XSS bug, a bad npm package) can read <code>localStorage</code> and steal the token. Many production apps keep the session in an <code>httpOnly</code> cookie instead — JavaScript can't read it, the browser sends it automatically (use <code>withCredentials: true</code> in Axios / <code>credentials: 'include'</code> in fetch for cross-origin APIs), and you then need CSRF protection such as <code>SameSite</code> cookies. Know the trade-off before you ship.</div></div>
 
   <div class="note warn"><span class="ico">⚠️</span><div class="body">A request interceptor <strong>must return <code>config</code></strong>, and a response interceptor must return the response (or reject). If you forget, requests silently break — this is the most common interceptor bug.</div></div>
 
@@ -840,7 +860,7 @@ api.<span class="pr">interceptors</span>.<span class="pr">response</span>.<span 
     <div class="card"><h5 style="color:var(--acc3)">🧊 Caching</h5><ul><li>Fetched data is stored by key</li><li>Reused instantly on next mount</li><li>No flash of "loading" on revisit</li></ul></div>
     <div class="card"><h5 style="color:var(--acc)">🔄 Background refresh</h5><ul><li>Refetches when you refocus the tab</li><li>Keeps stale data on screen meanwhile</li><li>UI updates silently when fresh data arrives</li></ul></div>
     <div class="card"><h5 style="color:var(--acc2)">🤝 Deduplication</h5><ul><li>10 components ask for the same data</li><li>Only ONE request is sent</li><li>All share the result</li></ul></div>
-    <div class="card"><h5 style="color:var(--acc4)">📦 States built-in</h5><ul><li><code>isLoading</code>, <code>isError</code>, <code>data</code></li><li>Retries on failure automatically</li><li>Pagination & infinite scroll helpers</li></ul></div>
+    <div class="card"><h5 style="color:var(--acc4)">📦 States built-in</h5><ul><li><code>isPending</code>, <code>isError</code>, <code>data</code></li><li>Retries on failure automatically</li><li>Pagination & infinite scroll helpers</li></ul></div>
   </div>
 
   <h3>Setup</h3>
@@ -895,8 +915,11 @@ api.<span class="pr">interceptors</span>.<span class="pr">response</span>.<span 
 
     <span class="pr">queryKey</span>: [<span class="str">'users'</span>],          <span class="cmt">// 🔑 the cache key (covered in §11)</span>
 
-    <span class="pr">queryFn</span>: () <span class="op">=></span>                 <span class="cmt">// 📡 a function that returns a Promise of the data</span>
-      <span class="fn">fetch</span>(<span class="str">'/api/users'</span>).<span class="fn">then</span>(r <span class="op">=></span> r.<span class="fn">json</span>())
+    <span class="pr">queryFn</span>: <span class="kw">async</span> () <span class="op">=></span> {         <span class="cmt">// 📡 a function that returns a Promise of the data</span>
+      <span class="kw">const</span> <span class="var">res</span> <span class="op">=</span> <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">'/api/users'</span>)
+      <span class="kw">if</span> (<span class="op">!</span><span class="var">res</span>.<span class="pr">ok</span>) <span class="kw">throw new</span> <span class="fn">Error</span>(<span class="str">`HTTP </span><span class="op">${</span><span class="var">res</span>.<span class="pr">status</span><span class="op">}</span><span class="str">`</span>)  <span class="cmt">// must THROW, or isError stays false</span>
+      <span class="kw">return</span> <span class="var">res</span>.<span class="fn">json</span>()
+    }
 
   })
 
@@ -911,13 +934,16 @@ api.<span class="pr">interceptors</span>.<span class="pr">response</span>.<span 
 }</code></pre>
   </div>
 
+  <div class="note bad"><span class="ico">🚨</span><div class="body"><strong>The queryFn must throw on failure.</strong> TanStack Query only knows a query failed when the promise <em>rejects</em>. Remember fetch's #1 gotcha (§02): a 404 resolves fine, so <code>fetch(url).then(r =&gt; r.json())</code> would put the server's error body into <code>data</code> and never retry. Check <code>res.ok</code> — or use your <code>apiFetch</code> (§05) or Axios, which already throw.</div></div>
+
   <p>That's it. No <code>useState</code>, no <code>useEffect</code>, no manual loading flags. Compare this to the painful version in Section 09 — same result, a fraction of the code, plus caching and refetching for free.</p>
 
   <h3>What useQuery returns — the useful properties</h3>
   <table>
     <tr><th>Property</th><th>What it is</th></tr>
     <tr><td><code>data</code></td><td>The fetched data (<code>undefined</code> until it arrives)</td></tr>
-    <tr><td><code>isLoading</code></td><td><code>true</code> on the very first load (no cached data yet)</td></tr>
+    <tr><td><code>isPending</code></td><td><code>true</code> while there is no data yet (status <code>'pending'</code>) — also while a disabled query waits</td></tr>
+    <tr><td><code>isLoading</code></td><td><code>true</code> on the very first load: <code>isPending</code> <em>and</em> a request is in flight</td></tr>
     <tr><td><code>isFetching</code></td><td><code>true</code> any time a request is in flight (incl. background refetch)</td></tr>
     <tr><td><code>isError</code></td><td><code>true</code> if the query failed</td></tr>
     <tr><td><code>error</code></td><td>The error object</td></tr>
@@ -932,10 +958,11 @@ api.<span class="pr">interceptors</span>.<span class="pr">response</span>.<span 
     <pre><code><span class="kw">function</span> <span class="fn">UserDetail</span>({ userId }) {
   <span class="kw">const</span> { <span class="var">data</span>: user, <span class="var">isLoading</span> } <span class="op">=</span> <span class="fn">useQuery</span>({
     <span class="pr">queryKey</span>: [<span class="str">'users'</span>, userId],   <span class="cmt">// key includes the id → its own cache entry</span>
-    <span class="pr">queryFn</span>: () <span class="op">=></span> <span class="fn">fetch</span>(<span class="str">`/api/users/</span><span class="op">${</span>userId<span class="op">}</span><span class="str">`</span>).<span class="fn">then</span>(r <span class="op">=></span> r.<span class="fn">json</span>()),
+    <span class="pr">queryFn</span>: () <span class="op">=></span> <span class="fn">apiFetch</span>(<span class="str">`/api/users/</span><span class="op">${</span>userId<span class="op">}</span><span class="str">`</span>),   <span class="cmt">// throws on 4xx/5xx (§05)</span>
     <span class="pr">enabled</span>: <span class="op">!!</span>userId          <span class="cmt">// don't run the query until userId is truthy</span>
   })
   <span class="cmt">// 'enabled: false' is how you wait for something (login, a param, etc.)</span>
+  <span class="cmt">// while disabled: isPending = true but isLoading = false — use isLoading for the spinner</span>
 }</code></pre>
   </div>
 
@@ -1013,7 +1040,7 @@ queryClient.<span class="fn">invalidateQueries</span>({ <span class="pr">queryKe
       <li><span class="chk"></span><span>Make two pages of posts with keys <code>['posts',{page:1}]</code> and <code>['posts',{page:2}]</code>. Switch between them and watch caching in the Network tab.</span></li>
       <li><span class="chk"></span><span>Set <code>staleTime: 0</code> vs <code>staleTime: Infinity</code> and observe refetch behavior on tab refocus.</span></li>
       <li><span class="chk"></span><span>Render the same query in two components and confirm only one request fires.</span></li>
-      <li><span class="chk"></span><span>Call <code>invalidateQueries(['posts'])</code> from a button and watch the refetch.</span></li>
+      <li><span class="chk"></span><span>Call <code>invalidateQueries({ queryKey: ['posts'] })</code> from a button and watch the refetch.</span></li>
     </ul>
   </div>
   <a class="up" href="#top">↑ back to top</a>
@@ -1039,11 +1066,10 @@ queryClient.<span class="fn">invalidateQueries</span>({ <span class="pr">queryKe
   <span class="kw">const</span> <span class="var">mutation</span> <span class="op">=</span> <span class="fn">useMutation</span>({
 
     <span class="pr">mutationFn</span>: (newPost) <span class="op">=></span>           <span class="cmt">// the write function; gets the data you pass to mutate()</span>
-      <span class="fn">fetch</span>(<span class="str">'/api/posts'</span>, {
+      <span class="fn">apiFetch</span>(<span class="str">'/api/posts'</span>, {      <span class="cmt">// must throw on 4xx/5xx, or onError never runs</span>
         <span class="pr">method</span>: <span class="str">'POST'</span>,
-        <span class="pr">headers</span>: { <span class="str">'Content-Type'</span>: <span class="str">'application/json'</span> },
         <span class="pr">body</span>: <span class="obj">JSON</span>.<span class="fn">stringify</span>(newPost)
-      }).<span class="fn">then</span>(r <span class="op">=></span> r.<span class="fn">json</span>()),
+      }),
 
     <span class="pr">onSuccess</span>: () <span class="op">=></span> {                  <span class="cmt">// runs after the write succeeds</span>
       <span class="cmt">// the posts list is now outdated → refetch it</span>
@@ -1080,7 +1106,7 @@ queryClient.<span class="fn">invalidateQueries</span>({ <span class="pr">queryKe
    → mutation.mutate(data)
       → POST sent to server
          → onSuccess fires
-            → invalidateQueries(['posts'])
+            → invalidateQueries({ queryKey: ['posts'] })
                → the useQuery(['posts']) somewhere else refetches
                   → that component's UI updates automatically ✨</code></pre>
   </div>
@@ -1229,8 +1255,10 @@ queryClient.<span class="fn">invalidateQueries</span>({ <span class="pr">queryKe
     <span class="pr">headers</span>: { <span class="str">'Content-Type'</span>: <span class="str">'application/json'</span> },
     <span class="pr">body</span>: <span class="obj">JSON</span>.<span class="fn">stringify</span>({ query, variables })    <span class="cmt">// query + its variables</span>
   })
-  <span class="kw">const</span> { <span class="var">data</span>, <span class="var">errors</span> } <span class="op">=</span> <span class="kw">await</span> <span class="var">res</span>.<span class="fn">json</span>()
-  <span class="kw">if</span> (<span class="var">errors</span>) <span class="kw">throw new</span> <span class="fn">Error</span>(<span class="var">errors</span>[<span class="num">0</span>].<span class="pr">message</span>)
+  <span class="kw">const</span> { <span class="var">data</span>, <span class="var">errors</span> } <span class="op">=</span> <span class="kw">await</span> <span class="var">res</span>.<span class="fn">json</span>().<span class="fn">catch</span>(() <span class="op">=></span> ({}))
+  <span class="cmt">// GraphQL errors often come back with status 200 — check BOTH</span>
+  <span class="kw">if</span> (<span class="var">errors</span>?.<span class="pr">length</span>) <span class="kw">throw new</span> <span class="fn">Error</span>(<span class="var">errors</span>[<span class="num">0</span>].<span class="pr">message</span>)
+  <span class="kw">if</span> (<span class="op">!</span><span class="var">res</span>.<span class="pr">ok</span>) <span class="kw">throw new</span> <span class="fn">Error</span>(<span class="str">`HTTP </span><span class="op">${</span><span class="var">res</span>.<span class="pr">status</span><span class="op">}</span><span class="str">`</span>)
   <span class="kw">return</span> <span class="var">data</span>
 }
 
@@ -1320,7 +1348,7 @@ totally normal, common combo. So is TanStack Query + fetch + GraphQL.</code></pr
     <tr><td>Auto JSON stringify/parse</td><td class="nn">Manual</td><td class="y">Automatic</td></tr>
     <tr><td>Throws on 4xx/5xx</td><td class="nn">No (check .ok)</td><td class="y">Yes</td></tr>
     <tr><td>Interceptors</td><td class="nn">Write your own</td><td class="y">Built-in</td></tr>
-    <tr><td>Timeout</td><td class="nn">Manual</td><td class="y"><code>timeout</code> option</td></tr>
+    <tr><td>Timeout</td><td class="mid"><code>AbortSignal.timeout()</code></td><td class="y"><code>timeout</code> option</td></tr>
     <tr><td>Upload progress</td><td class="mid">Hard</td><td class="y">Easy</td></tr>
     <tr><td>Bundle size</td><td class="y">0 KB</td><td class="mid">~15 KB</td></tr>
   </table>
@@ -1408,19 +1436,33 @@ document.querySelectorAll('.copy').forEach(btn => {
   });
 });
 
-// task checkboxes + counter (persisted in-memory only)
+// task checkboxes + counter (saved in localStorage, keyed by task text so edits to the list don't shift ticks)
 const ptasks = document.getElementById('ptasks');
 const checks = [...document.querySelectorAll('.chk')];
+const TASKS_KEY = 'http-requests-tasks-v1';
+const taskId = c => c.nextElementSibling.textContent.trim();
+let savedTasks = [];
+try { savedTasks = JSON.parse(localStorage.getItem(TASKS_KEY)) || []; } catch (e) {}
+function setDone(c, done) {
+  c.classList.toggle('done', done);
+  c.textContent = done ? '✓' : '';
+  c.setAttribute('aria-checked', done);
+  c.closest('li').classList.toggle('done', done);
+}
 function refreshTasks() {
-  const done = checks.filter(c => c.classList.contains('done')).length;
-  ptasks.textContent = `${done} / ${checks.length} tasks`;
+  const done = checks.filter(c => c.classList.contains('done'));
+  ptasks.textContent = `${done.length} / ${checks.length} tasks`;
+  try { localStorage.setItem(TASKS_KEY, JSON.stringify(done.map(taskId))); } catch (e) {}
 }
 checks.forEach(c => {
-  c.addEventListener('click', () => {
-    c.classList.toggle('done');
-    c.textContent = c.classList.contains('done') ? '✓' : '';
-    c.closest('li').classList.toggle('done', c.classList.contains('done'));
-    refreshTasks();
+  c.setAttribute('role', 'checkbox');
+  c.setAttribute('tabindex', '0');
+  c.setAttribute('aria-label', taskId(c));
+  setDone(c, savedTasks.includes(taskId(c)));
+  const toggle = () => { setDone(c, !c.classList.contains('done')); refreshTasks(); };
+  c.addEventListener('click', toggle);
+  c.addEventListener('keydown', e => {
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); }
   });
 });
 refreshTasks();
